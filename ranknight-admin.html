@@ -38,6 +38,18 @@
 .item-form input:focus,.item-form textarea:focus{border-color:#c49a3c;box-shadow:0 0 0 4px rgba(214,173,78,.16)}
 .item-form .btn{min-width:190px}
 .item-form .form-note{color:#77869a;font-size:12px;line-height:1.5;margin:-9px 0 18px}
+.database-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:20px;align-items:start}
+.database-card{border:1px solid #e8edf2;border-radius:15px;padding:18px;min-width:0}
+.database-card h3{margin:0 0 14px;font-size:16px;color:#17243a}
+.database-list{display:grid;gap:10px}
+.database-item{border:1px solid #e8edf2;border-radius:12px;padding:13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.database-item strong{display:block;color:#17243a;font-size:14px;overflow-wrap:anywhere}
+.database-item small{display:block;color:#77869a;font-size:12px;margin-top:4px}
+.database-form label{display:block;margin:0 0 7px;color:#1b2c43;font-size:13px;font-weight:800}
+.database-form input,.database-form textarea{display:block;width:100%;margin:0 0 13px;padding:12px 13px;border:1px solid #d9e0e9;border-radius:11px;color:#17243a;background:#fbfcfe;font:600 13px var(--font-dynamic);outline:none}
+.database-form textarea{min-height:84px;resize:vertical;line-height:1.5}
+.database-form input:focus,.database-form textarea:focus{border-color:#c49a3c;box-shadow:0 0 0 3px rgba(214,173,78,.14)}
+@media(max-width:760px){.database-wrap{grid-template-columns:1fr}.database-item{grid-template-columns:1fr}.database-item .btn{width:100%}}
 @media(max-width:620px){.game-row{align-items:flex-start;flex-direction:column}.game-row .game-actions{width:100%}.game-row .game-actions .btn{width:100%}}
 .idea h3{font-size:16px;margin:0 0 5px}.meta{font-size:12px;color:#77869a;line-height:1.6}.description{font-size:13px;color:#40516a;margin-top:8px;white-space:pre-wrap}
 .actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:900;margin-left:6px}.pending{background:#fff4d8;color:#94660c}.approved{background:#e5f5ec;color:#187348}.rejected{background:#fff0ef;color:#b43e3e}
@@ -84,7 +96,7 @@ input,textarea,select,
 <div id="loginCard" class="card login"><h2 style="margin:0 0 18px">Prihlásenie správcu</h2>
 <form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required placeholder="Tvoj prihlasovací e-mail"><label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required placeholder="Heslo"><button class="btn gold" id="loginBtn" type="submit" style="width:100%">Prihlásiť sa</button><div id="loginStatus" class="status"></div></form></div>
 <section id="dashboard" class="card hidden">
-<div class="section-switch"><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter" id="showGames">História hier</button></div>
+<div class="section-switch"><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter" id="showDatabase">Databáza vecí</button><button class="btn filter" id="showGames">História hier</button></div>
 <div id="ideasPanel" class="section-panel">
 <div class="toolbar"><h2>Prijaté návrhy</h2><div class="filters"><button class="btn filter active" data-filter="pending">Čakajúce</button><button class="btn filter" data-filter="approved">Schválené</button><button class="btn filter" data-filter="rejected">Zamietnuté</button><button class="btn filter" data-filter="all">Všetky</button></div></div>
 <div id="ideaList"></div><div id="listStatus" class="status"></div>
@@ -99,6 +111,25 @@ input,textarea,select,
 <button class="btn gold" id="saveItemBtn" type="submit">Uložiť vec</button><div id="itemFormStatus" class="status"></div>
 </form>
 </div>
+<div id="databasePanel" class="section-panel hidden">
+  <div class="toolbar"><h2>Databáza vecí</h2><button class="btn dark" id="refreshDatabase">Obnoviť</button></div>
+  <p class="meta" style="margin:0 0 18px">Uprav názvy, kategórie a informačné texty jednotlivých položiek. Kategóriu môžeš premenovať hromadne pre všetky veci, ktoré ju používajú.</p>
+  <div class="database-wrap">
+    <section class="database-card"><h3>Všetky položky</h3><div id="databaseList" class="database-list"><div class="empty">Načítaj databázu.</div></div><div id="databaseStatus" class="status"></div></section>
+    <section class="database-card"><h3>Premenovať kategóriu</h3><form id="renameCategoryForm" class="database-form">
+      <label for="oldCategory">Existujúca kategória</label><input id="oldCategory" list="databaseCategories" required placeholder="Vyber kategóriu"><datalist id="databaseCategories"></datalist>
+      <label for="newCategory">Nový názov kategórie</label><input id="newCategory" maxlength="100" required placeholder="Nový názov">
+      <button class="btn gold" id="renameCategoryBtn" type="submit">Premenovať kategóriu</button><div id="categoryStatus" class="status"></div>
+    </form></section>
+  </div>
+  <div id="editItemPanel" class="database-card hidden" style="margin-top:20px"><h3>Upraviť položku</h3><form id="editItemForm" class="database-form">
+    <input id="editOriginalName" type="hidden"><input id="editOriginalCategory" type="hidden"><input id="editOriginalInfo" type="hidden">
+    <label for="editItemName">Názov veci</label><input id="editItemName" maxlength="180" required>
+    <label for="editItemCategory">Kategória</label><input id="editItemCategory" list="databaseCategories" maxlength="100" required>
+    <label for="editItemInfo">Info</label><textarea id="editItemInfo" maxlength="1000"></textarea>
+    <button class="btn gold" id="saveEditItemBtn" type="submit">Uložiť zmeny</button><button class="btn filter" id="cancelEditItem" type="button">Zrušiť</button><div id="editItemStatus" class="status"></div>
+  </form></div>
+</div>
 <div id="gamesPanel" class="section-panel hidden">
 <div class="toolbar"><h2>História odohraných hier</h2><button class="btn dark" id="refreshGames">Obnoviť</button></div>
 <p class="meta">Prehľad uložených hier. Vymazaním hry sa odstránia aj všetky jej hodnotenia a zmenia sa verejné štatistiky.</p>
@@ -110,7 +141,7 @@ input,textarea,select,
 <script>
 (()=>{
 const URL='https://yxyyjtyjgbamrclyhgyo.supabase.co',KEY='sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT';
-let session=null,allIdeas=[],allGames=[],gameResultCounts={},filter='pending';
+let session=null,allIdeas=[],allGames=[],allDatabaseItems=[],gameResultCounts={},filter='pending';
 const SESSION_KEY='ranknight_admin_session_v1',IDLE_LIMIT=10*60*1000;
 let lastActivity=0,lastActivityWrite=0,idleTimer=null;
 const $=id=>document.getElementById(id);
@@ -153,6 +184,63 @@ async function createItem(event){
   finally{button.disabled=false;}
 }
 $('itemForm').addEventListener('submit',createItem);
+
+function postgrestEq(value){return 'eq.'+encodeURIComponent(String(value??''));}
+async function loadDatabase(){
+  const root=$('databaseList');root.innerHTML='<div class="empty">Načítavam databázu…</div>';$('databaseStatus').className='status';
+  try{
+    const rows=await api('/rest/v1/items?select=vec,kategoria,info,active&order=kategoria.asc,vec.asc');
+    allDatabaseItems=Array.isArray(rows)?rows:[];
+    const cats=[...new Set(allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'sk'));
+    const dl=$('databaseCategories');dl.innerHTML='';cats.forEach(c=>{const o=document.createElement('option');o.value=c;dl.appendChild(o);});
+    renderDatabase();
+  }catch(err){root.innerHTML='';show($('databaseStatus'),'Databázu sa nepodarilo načítať: '+err.message,'error');}
+}
+function renderDatabase(){
+  const root=$('databaseList');root.innerHTML='';
+  if(!allDatabaseItems.length){root.innerHTML='<div class="empty">Databáza je prázdna.</div>';return;}
+  allDatabaseItems.forEach(item=>{
+    const row=document.createElement('article');row.className='database-item';
+    const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.vec||'Bez názvu';
+    const meta=document.createElement('small');meta.textContent=(item.kategoria||'Bez kategórie')+' · '+(item.active?'Aktívna':'Neaktívna');info.append(title,meta);
+    const edit=document.createElement('button');edit.type='button';edit.className='btn filter';edit.textContent='Upraviť';edit.addEventListener('click',()=>openItemEditor(item));
+    row.append(info,edit);root.appendChild(row);
+  });
+}
+function openItemEditor(item){
+  $('editOriginalName').value=item.vec||'';$('editOriginalCategory').value=item.kategoria||'';$('editOriginalInfo').value=item.info||'';
+  $('editItemName').value=item.vec||'';$('editItemCategory').value=item.kategoria||'';$('editItemInfo').value=item.info||'';
+  $('editItemStatus').className='status';$('editItemPanel').classList.remove('hidden');$('editItemName').focus();
+  $('editItemPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('cancelEditItem').addEventListener('click',()=>$('editItemPanel').classList.add('hidden'));
+$('editItemForm').addEventListener('submit',async e=>{
+  e.preventDefault();const oldName=$('editOriginalName').value,oldCategory=$('editOriginalCategory').value,oldInfo=$('editOriginalInfo').value;
+  const vec=$('editItemName').value.trim(),kategoria=$('editItemCategory').value.trim(),info=$('editItemInfo').value.trim();
+  if(!vec||!kategoria){show($('editItemStatus'),'Názov veci aj kategória sú povinné.','error');return;}
+  const btn=$('saveEditItemBtn');btn.disabled=true;
+  try{
+    const filters='?vec='+postgrestEq(oldName)+'&kategoria='+postgrestEq(oldCategory)+'&info='+postgrestEq(oldInfo);
+    await api('/rest/v1/items'+filters,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({vec,kategoria,info})});
+    $('editItemPanel').classList.add('hidden');await loadDatabase();show($('databaseStatus'),'Položka „'+vec+'“ bola upravená.','ok');
+  }catch(err){show($('editItemStatus'),'Zmeny sa nepodarilo uložiť: '+err.message,'error');}
+  finally{btn.disabled=false;}
+});
+$('renameCategoryForm').addEventListener('submit',async e=>{
+  e.preventDefault();const oldName=$('oldCategory').value.trim(),newName=$('newCategory').value.trim();
+  if(!oldName||!newName){show($('categoryStatus'),'Vyplň oba názvy kategórie.','error');return;}
+  if(oldName===newName){show($('categoryStatus'),'Nový názov je rovnaký ako pôvodný.','error');return;}
+  const count=allDatabaseItems.filter(x=>(x.kategoria||'')===oldName).length;
+  if(!count){show($('categoryStatus'),'Takúto kategóriu sa v databáze nepodarilo nájsť.','error');return;}
+  if(!confirm('Naozaj chceš premenovať kategóriu „'+oldName+'“ na „'+newName+'“? Zmení sa pri '+count+' položkách.'))return;
+  const btn=$('renameCategoryBtn');btn.disabled=true;
+  try{
+    await api('/rest/v1/items?kategoria='+postgrestEq(oldName),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({kategoria:newName})});
+    $('oldCategory').value='';$('newCategory').value='';await loadDatabase();show($('databaseStatus'),'Kategória „'+oldName+'“ bola premenovaná na „'+newName+'“ pri '+count+' položkách.','ok');
+  }catch(err){show($('categoryStatus'),'Kategóriu sa nepodarilo premenovať: '+err.message,'error');}
+  finally{btn.disabled=false;}
+});
+$('refreshDatabase').addEventListener('click',loadDatabase);
 
 async function loadGames(){
   $('gamesList').innerHTML='<div class="empty">Načítavam históriu hier…</div>';
@@ -200,15 +288,17 @@ async function deleteGame(game){
   }catch(err){show($('gamesStatus'),'Hru sa nepodarilo vymazať: '+err.message,'error');}
 }
 function switchPanel(which){
-  ['ideas','items','games'].forEach(name=>{
+  ['ideas','items','database','games'].forEach(name=>{
     $(name+'Panel').classList.toggle('hidden',which!==name);
     $('show'+name[0].toUpperCase()+name.slice(1)).classList.toggle('active',which===name);
   });
   if(which==='games')loadGames();
   if(which==='items')loadItemCategories();
+  if(which==='database')loadDatabase();
 }
 $('showIdeas').addEventListener('click',()=>switchPanel('ideas'));
 $('showItems').addEventListener('click',()=>switchPanel('items'));
+$('showDatabase').addEventListener('click',()=>switchPanel('database'));
 $('showGames').addEventListener('click',()=>switchPanel('games'));
 $('refreshGames').addEventListener('click',loadGames);
 
