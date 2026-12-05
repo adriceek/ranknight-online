@@ -125,7 +125,7 @@ input,textarea,select,
 <div id="loginCard" class="card login"><h2 style="margin:0 0 18px">Prihlásenie správcu</h2>
 <form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required placeholder="Tvoj prihlasovací e-mail"><label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required placeholder="Heslo"><button class="btn gold" id="loginBtn" type="submit" style="width:100%">Prihlásiť sa</button><div id="loginStatus" class="status"></div></form></div>
 <section id="dashboard" class="card hidden">
-<div class="section-switch"><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter" id="showDatabase">Databáza vecí</button><button class="btn filter" id="showGames">História hier</button><button class="btn filter" id="showCounter">Počítadlo</button></div>
+<div class="section-switch"><button class="btn filter" id="showCounter">Počítadlo</button><button class="btn filter" id="showDatabase">Databáza</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showGames">História hier</button></div>
 <div id="ideasPanel" class="section-panel">
 <div class="toolbar"><h2>Prijaté návrhy</h2><div class="filters"><button class="btn filter active" data-filter="pending">Čakajúce</button><button class="btn filter" data-filter="approved">Schválené</button><button class="btn filter" data-filter="rejected">Zamietnuté</button><button class="btn filter" data-filter="all">Všetky</button></div></div>
 <div id="ideaList"></div><div id="listStatus" class="status"></div>
@@ -201,7 +201,7 @@ async function loadItemCategories(){
   const list=$('itemCategories');
   try{
     const rows=await api('/rest/v1/items?select=kategoria&active=eq.true&order=kategoria.asc');
-    const categories=[...new Set((Array.isArray(rows)?rows:[]).map(x=>String(x.kategoria||'').trim()).filter(Boolean))];
+    const categories=[...new Set([...((Array.isArray(rows)?rows:[]).map(x=>String(x.kategoria||'').trim()).filter(Boolean)),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
     list.innerHTML='';
     categories.forEach(category=>{const option=document.createElement('option');option.value=category;list.appendChild(option);});
   }catch(err){show($('itemFormStatus'),'Kategórie sa nepodarilo načítať: '+err.message,'error');}
@@ -227,16 +227,18 @@ async function loadDatabase(){
   try{
     const rows=await api('/rest/v1/items?select=vec,kategoria,info,active&order=kategoria.asc,vec.asc');
     allDatabaseItems=Array.isArray(rows)?rows:[];
-    const cats=[...new Set(allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'sk'));
+    const cats=[...new Set([...allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
     const dl=$('databaseCategories');dl.innerHTML='';cats.forEach(c=>{const o=document.createElement('option');o.value=c;dl.appendChild(o);});
     const filter=$('databaseCategoryFilter'),selected=filter.value;filter.innerHTML='<option value="">Všetky kategórie</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filter.appendChild(o);});if(cats.includes(selected))filter.value=selected;
     renderDatabase();renderCounter();
   }catch(err){root.innerHTML='';show($('databaseStatus'),'Databázu sa nepodarilo načítať: '+err.message,'error');}
 }
 function categoryPalette(category){
-  const palette=[['#e8f1ff','#285b9a'],['#e8f7ef','#23734b'],['#fff1df','#98601b'],['#f3eaff','#7045a5'],['#ffe9ee','#a43d60'],['#e2f6f5','#247875'],['#f1f0e8','#71652d'],['#e9ecf4','#4b5874']];
-  let hash=0;for(const ch of String(category||''))hash=(hash*31+ch.charCodeAt(0))>>>0;
-  return palette[hash%palette.length];
+  // Stable, distinct admin-only colors: each known category receives its own palette slot.
+  const palette=[['#e5efff','#244f91'],['#e4f5e9','#216b3b'],['#fff0d9','#8b5710'],['#f0e7ff','#6740a0'],['#ffe5eb','#9b3456'],['#def5f4','#176d69'],['#f4edcf','#756016'],['#e5e9f2','#465574'],['#ffe9d8','#9a4e1b'],['#e7eafa','#4b4fa0'],['#e8f0df','#526d28'],['#f8e4f4','#8a397b']];
+  const names=[...new Set([...allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
+  const index=names.indexOf(String(category||'').trim());
+  return palette[(index>=0?index:0)%palette.length];
 }
 function makeCategoryTag(category){
   const label=category||'Bez kategórie',colors=categoryPalette(label),tag=document.createElement('span');
