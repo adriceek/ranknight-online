@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1930">
+<title>Ranknight · Štatistiky</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap");
+
+:root{--navy:#0b1930;--navy2:#122844;--gold:#d6ad4e;--gold2:#f3dda0;--ink:#17243a;--muted:#9aabc1;--panel:#fff;--line:#e6eaf0;--green:#21845b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:34px 18px 56px;background:radial-gradient(ellipse at top,#193657 0%,#0b1930 58%,#071222 100%);font-family:Inter,Arial,sans-serif;color:#f5f7fb}
+.shell{width:min(1120px,100%);margin:0 auto}
+header{text-align:center;margin:0 auto 28px}
+.logo{display:block;width:min(330px,80%);max-height:120px;object-fit:contain;margin:0 auto 10px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:var(--gold2);margin:0 0 9px}
+h1{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;font-size:clamp(28px,5vw,43px);font-weight:850;margin:0;color:#e5bd63;letter-spacing:-.045em;line-height:1.08}
+.subtitle{margin:10px auto 0;color:#b8c6d8;line-height:1.6;max-width:620px;font-size:14px}
+.actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 30px}
+.start-action{display:flex;flex-direction:column;align-items:center;min-width:190px}
+.actions .status{flex:0 0 100%;width:100%;text-align:center;margin:0 auto;min-height:18px}
+.link-btn,.refresh-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid rgba(214,173,78,.32);border-radius:999px;padding:10px 16px;font-weight:800;font-size:12px;transition:.18s;cursor:pointer}
+.link-btn.primary{background:linear-gradient(135deg,#f6df9a,#d6ad4e 55%,#b98727);color:#17243a;border:0}
+.link-btn.secondary{background:#10243d;color:#d9e5f4;border-color:rgba(201,218,239,.22)}
+.link-btn:hover,.refresh-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.refresh-btn{background:transparent;color:var(--gold2);font-family:var(--font-premium)!important;font-weight:700;font-size:10px;letter-spacing:.01em;border-color:rgba(214,173,78,.55)}
+.status{margin:0 auto 22px;text-align:center;color:#b8c6d8;font-size:13px;min-height:18px}
+.status.error{color:#ffc0c0}
+
+.metric,.section{background:rgba(255,255,255,.97);color:var(--ink);border:1px solid rgba(255,255,255,.55);border-radius:19px;box-shadow:0 16px 42px rgba(0,0,0,.16)}
+.metric{padding:21px 22px}
+.metric-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:900;color:#6b7788}
+.metric-value{font-size:clamp(27px,4vw,36px);font-weight:950;letter-spacing:-.04em;margin-top:8px;color:#10243d}
+.metric-note{font-size:11px;color:#8792a1;margin-top:3px}
+
+.section{padding:22px;min-width:0}
+.section h2{font-size:18px;margin:0 0 5px;color:#10243d}
+.section-desc{font-size:12px;color:#7a8492;line-height:1.5;margin:0 0 17px}
+.list{display:flex;flex-direction:column;gap:13px}
+.item-row{display:grid;grid-template-columns:28px minmax(0,1fr) 54px;gap:9px;align-items:center}
+.position{font-size:12px;font-weight:900;color:#8994a2;text-align:center}
+.item-name{font-size:13px;font-weight:800;color:#26364b;overflow-wrap:anywhere}
+.item-meta{font-size:10px;color:#8994a2;margin-top:3px}
+.bar-track{height:7px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:7px}
+.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#b98727,#e5c875)}
+.item-value{font-size:12px;font-weight:900;color:#26364b;text-align:right;font-variant-numeric:tabular-nums}
+.methodology{margin-top:16px}
+
+
+
+
+
+.empty{font-size:13px;color:#7a8492;padding:12px 0}
+footer{text-align:center;color:#7f91a8;font-size:10px;margin-top:24px}
+@media(max-width:720px){.metrics{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.method-grid{grid-template-columns:1fr}}
+@media(max-width:430px){body{padding:24px 12px 40px}.metrics{gap:9px}.metric{padding:16px}.section{padding:17px}.metric-label{font-size:10px}}
+
+.summary-row{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:stretch;margin-bottom:12px}
+.methodology{margin-top:0;height:100%;padding:21px 23px;background:linear-gradient(135deg,rgba(255,255,255,.99),rgba(246,248,252,.98));position:relative;overflow:hidden}
+.methodology:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(214,173,78,.2);border-radius:50%;right:-75px;top:-112px;pointer-events:none}
+.method-heading{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.games-heading{font-size:18px;font-weight:850;line-height:1.25;margin:0 0 7px;color:#10243d}
+.method-kicker{font-size:9px;text-transform:uppercase;letter-spacing:.16em;font-weight:950;color:#b58a32;margin-bottom:3px}
+.methodology h2,.stats-panel h2{font-size:18px;margin:0;color:#10243d}
+.methodology .section-desc{max-width:760px;margin:0 0 12px;font-size:14px!important}
+.method-points{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.method-points>div{border-left:3px solid #d6ad4e;padding:4px 10px;background:rgba(244,239,225,.52);border-radius:0 8px 8px 0}
+.method-points strong{display:block;color:#26364b;font-size:11px;margin-bottom:2px}
+.method-points span{display:block;color:#7a8492;font-size:10px;line-height:1.45}
+.game-metric{display:flex;flex-direction:column;justify-content:center;padding:21px 23px;min-width:0;height:100%;background:linear-gradient(150deg,#fff,#f8f6ef)}
+.game-metric .metric-value{font-size:clamp(30px,3.5vw,38px);color:#b98727;margin-top:3px}
+.metric-subnote{border-top:1px solid #e9e3d4;margin-top:13px;padding-top:10px;font-size:10px;color:#7a8492;line-height:1.5}
+.metric-subnote strong{color:#26364b;font-size:12px}
+.metric-subnote span{display:block}
+.status{margin:0 auto 15px}
+.stats-panel{margin-top:26px;padding:24px}
+.recent-game{margin:12px 0 18px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;text-align:center;font-family:Instrument Sans,Arial,sans-serif;font-size:13px;line-height:1.55;box-shadow:none}
+.recent-game p{margin:0}
+.recent-game strong{color:#d6ad55;font-family:"Source Code Pro",monospace;font-weight:400;font-size:14px}
+@media(max-width:600px){.recent-game{font-size:12px;padding:0}.recent-game strong{font-size:13px}}
+.monthly-word{margin:18px 0 0;padding:22px 24px;border:1px solid #ead9ad;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#fff 72%);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.monthly-word .monthly-kicker{font-family:var(--font-premium)!important;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b98727;margin-bottom:7px}
+.monthly-word h2{margin:0;color:#172b45;font-size:17px}
+.monthly-word .monthly-desc{margin:6px 0 0;color:#788396;font-size:12px;line-height:1.5}
+.monthly-word .monthly-result{text-align:right;min-width:40%; }
+.monthly-word .monthly-name{font-size:clamp(22px,3vw,32px);font-weight:900;color:#8a6723;line-height:1.15;overflow-wrap:anywhere}
+.monthly-word .monthly-meta{margin-top:6px;color:#7e8795;font-size:11px}
+@media(max-width:600px){.monthly-word{align-items:flex-start;flex-direction:column}.monthly-word .monthly-result{text-align:left;min-width:0}}
+.stats-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.stats-heading .section-desc{margin:5px 0 14px}
+.stats-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px;background:#f0f2f5;border:1px solid #e8ebf0;border-radius:14px;margin:0 0 20px}
+.stats-tab{text-transform:uppercase;appearance:none;border:0;border-radius:10px;background:transparent;color:#687487;padding:11px 9px;font:inherit;font-size:11px;font-weight:850;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.stats-tab:hover{color:#26364b;background:rgba(255,255,255,.7)}
+.stats-tab.active{background:linear-gradient(135deg,#fff4d5,#e8ca7d);color:#4b3915;box-shadow:0 3px 10px rgba(87,66,23,.12)}
+.stats-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f4;padding-bottom:11px;margin-bottom:14px}
+.stats-list-heading h3{margin:0;color:#172b45;font-size:15px}
+.stats-list-heading p{margin:0;color:#8a94a2;font-size:10px}
+.list{gap:15px}
+.item-row{grid-template-columns:38px minmax(0,1fr) 64px;gap:12px;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
+.item-group{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:stretch;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
+.item-group>.position{align-self:center;position:sticky;top:12px}
+.item-group-rows{display:flex;flex-direction:column;gap:13px;min-width:0}
+.item-detail-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center;min-width:0}
+.item-detail-row+.item-detail-row{padding-top:12px;border-top:1px solid #edf0f4}
+.position{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#f1f3f6;color:#788496;font-size:12px;font-weight:950}
+.position.medal{font-size:20px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.12)}
+.position.medal-gold{background:linear-gradient(145deg,#fff2c7,#e3b94e);color:#9a6b0c}
+.position.medal-silver{background:linear-gradient(145deg,#f5f7fa,#b9c3cf);color:#687586}
+.position.medal-bronze{background:linear-gradient(145deg,#f8dfcc,#c88757);color:#85451f}
+.item-title-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:11px;row-gap:3px;min-width:0}
+.item-name{font-size:15px;font-weight:900;color:#1c304a;line-height:1.3}
+.item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:10px;color:#8a94a2;margin-top:0}
+.rank-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.01em;line-height:1.2}
+.rank-badge.top{background:#e5f5ec;color:#187348;border:1px solid #c8ead7}
+.rank-badge.flop{background:#fff0ef;color:#b43e3e;border:1px solid #f4d0cd}
+.item-value{font-size:17px;font-weight:950;color:#bd902f;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.bar-track{height:8px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:8px}
+.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#bd902f,#f0d98f);box-shadow:0 1px 5px rgba(185,135,39,.2)}
+@media(max-width:720px){.summary-row{grid-template-columns:1fr}.game-metric{min-height:145px}.method-points{grid-template-columns:1fr 1fr}.stats-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.stats-list-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(max-width:430px){.methodology{padding:18px}.method-points{grid-template-columns:1fr}.stats-panel{padding:17px}.stats-tab{padding:10px 6px;font-size:10px}.item-row{grid-template-columns:30px minmax(0,1fr) 54px;gap:8px}.item-group{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:11px 10px}.item-detail-row{grid-template-columns:minmax(0,1fr) 54px;gap:8px}.item-name{font-size:14px}.item-value{font-size:16px}}
+
+
+
+
+/* Kompaktne metadáta pri názvoch položiek */
+.item-meta{font-size:10px!important}
+.rank-badge{font-size:10px!important}
+
+/* RANKNIGHT TYPOGRAPHY SYSTEM
+   Premium: Unbounded | Dynamic: Source Code Pro | Regular: Instrument Sans */
+:root{
+  --font-premium:"Unbounded",sans-serif;
+  --font-dynamic:"Source Code Pro",monospace;
+  --font-regular:"Instrument Sans",sans-serif;
+}
+html,body{font-family:var(--font-regular)!important}
+.subtitle{font-family:var(--font-regular)!important}
+button,.btn,a,input,textarea,select{font-family:var(--font-regular)}
+h1,h2,h3,h4,h5,h6,
+.page-title,.section-title,.stats-heading,.games-heading,
+.method-heading,.monthly-heading,.hero-title,.section-heading{
+  font-family:var(--font-premium)!important;
+}
+input,textarea,select,
+#playerNickname,#currentItem,
+.metric-value,.item-name,.item-value,.monthly-name,.monthly-result,
+.rank-badge,.player-name,.player-nickname,.room-code,
+.score-value,.rank-value,.dynamic-value,.game-word{
+  font-family:var(--font-dynamic)!important;
+  font-size:1.04em;
+}
+/* Jemné typografické doladenie štatistík */
+.subtitle,.section-desc,.method-points strong,.method-points span,
+.metric-note,.metric-subnote,.monthly-desc,.monthly-meta,
+.stats-list-heading p,.empty,.status,footer,.item-meta{font-size:1em}
+.game-metric .metric-value{font-family:var(--font-dynamic)!important;font-size:clamp(34px,4vw,40px)!important;font-weight:700;line-height:1.1}
+.monthly-word .monthly-name{font-size:clamp(24px,3.2vw,34px)}
+.monthly-word .monthly-meta{font-family:var(--font-regular)!important;font-size:14px!important;color:#788396}
+.metric-subnote{font-size:12px!important}
+.method-points strong,.method-points span,.metric-note{font-size:14px!important}
+.stats-tab{font-family:var(--font-premium)!important;font-size:12px;font-weight:600;color:#285b91}
+.stats-tab:hover{color:#174675}
+.stats-tab.active{color:#174675}
+/* Premium type is reserved for the primary gold actions. */
+.start-game,.btn.gold,.btn:not(.secondary):not(.dark):not(.red),
+.link-btn.primary,.submit,.gold-button,.primary-gold{
+  font-family:var(--font-premium)!important;
+  font-weight:700;
+}
+
+.metric-value,.item-name,.item-value,.monthly-name,.monthly-result,
+.rank-badge,.summary-row{font-size:1.08em!important}
+.item-meta,.item-meta .rank-badge,.item-meta span{font-size:10px!important}
+.item-name{font-weight:600}
+.section-desc,.method-points,.method-points strong,.method-points span,.metric-note,.metric-subnote,.monthly-desc{font-family:var(--font-regular)!important}
+
+.monthly-desc{font-size:12px!important}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTIxMSIgem9vbUFuZFBhbj0ibWFnbmlmeSIgdmlld0JveD0iMCAwIDkwOC4yNSAyNTYuNDk5OTkyIiBoZWlnaHQ9IjM0MiIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCIgdmVyc2lvbj0iMS4wIj48ZGVmcz48Zy8+PGNsaXBQYXRoIGlkPSI3ZjBlNmMzYjgyIj48cGF0aCBkPSJNIDUzLjc2NTYyNSA4Ny44MDA3ODEgTCAyNDAuOTI1NzgxIDg3LjgwMDc4MSBMIDI0MC45MjU3ODEgMTI4LjczODI4MSBMIDUzLjc2NTYyNSAxMjguNzM4MjgxIFogTSA1My43NjU2MjUgODcuODAwNzgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjczN2E2NjhhYmUiPjxwYXRoIGQ9Ik0gMC43NjU2MjUgMC44MDA3ODEgTCAxODcuOTI1NzgxIDAuODAwNzgxIEwgMTg3LjkyNTc4MSA0MS43MzgyODEgTCAwLjc2NTYyNSA0MS43MzgyODEgWiBNIDAuNzY1NjI1IDAuODAwNzgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImI1ZjZlNzg1ZWIiPjxyZWN0IHg9IjAiIHdpZHRoPSIxODgiIHk9IjAiIGhlaWdodD0iNDIiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iMDVkNjhmZGU5MiI+PHBhdGggZD0iTSAzNDkuMzk4NDM4IDg3LjgwMDc4MSBMIDU1NC44MTY0MDYgODcuODAwNzgxIEwgNTU0LjgxNjQwNiAxMjguNzM4MjgxIEwgMzQ5LjM5ODQzOCAxMjguNzM4MjgxIFogTSAzNDkuMzk4NDM4IDg3LjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI0NDYyYjY1MGRkIj48cGF0aCBkPSJNIDAuMzk4NDM4IDAuODAwNzgxIEwgMjA1LjgxNjQwNiAwLjgwMDc4MSBMIDIwNS44MTY0MDYgNDEuNzM4MjgxIEwgMC4zOTg0MzggNDEuNzM4MjgxIFogTSAwLjM5ODQzOCAwLjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJkM2M2YjE1ZDU5Ij48cmVjdCB4PSIwIiB3aWR0aD0iMjA2IiB5PSIwIiBoZWlnaHQ9IjQyIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImRjMmIwMWY4Y2IiPjxwYXRoIGQ9Ik0gMjQwLjkyNTc4MSA4Ny44MDA3ODEgTCAzNDkuMzk4NDM4IDg3LjgwMDc4MSBMIDM0OS4zOTg0MzggMTI4LjczODI4MSBMIDI0MC45MjU3ODEgMTI4LjczODI4MSBaIE0gMjQwLjkyNTc4MSA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iYjhhOWFhNGJiNiI+PHBhdGggZD0iTSAwLjkyNTc4MSAwLjgwMDc4MSBMIDEwOS4zOTg0MzggMC44MDA3ODEgTCAxMDkuMzk4NDM4IDQxLjczODI4MSBMIDAuOTI1NzgxIDQxLjczODI4MSBaIE0gMC45MjU3ODEgMC44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iNmJiODAwZjY2OCI+PHJlY3QgeD0iMCIgd2lkdGg9IjExMCIgeT0iMCIgaGVpZ2h0PSI0MiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjYjY3OTllNWRmIj48cGF0aCBkPSJNIDU1NC44MTY0MDYgODcuODAwNzgxIEwgNjk5LjA2MjUgODcuODAwNzgxIEwgNjk5LjA2MjUgMTI4LjczODI4MSBMIDU1NC44MTY0MDYgMTI4LjczODI4MSBaIE0gNTU0LjgxNjQwNiA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOWJiOTU4Y2UwNyI+PHBhdGggZD0iTSAwLjgxNjQwNiAwLjgwMDc4MSBMIDE0NS4wNjI1IDAuODAwNzgxIEwgMTQ1LjA2MjUgNDEuNzM4MjgxIEwgMC44MTY0MDYgNDEuNzM4MjgxIFogTSAwLjgxNjQwNiAwLjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI5NjZhZjRiZWQyIj48cmVjdCB4PSIwIiB3aWR0aD0iMTQ2IiB5PSIwIiBoZWlnaHQ9IjQyIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjkwZmVhYzlkYzQiPjxwYXRoIGQ9Ik0gNjk5LjA2MjUgODcuODAwNzgxIEwgODc2LjA4OTg0NCA4Ny44MDA3ODEgTCA4NzYuMDg5ODQ0IDEyOC43MzgyODEgTCA2OTkuMDYyNSAxMjguNzM4MjgxIFogTSA2OTkuMDYyNSA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOGRjMDMzMzgyNiI+PHBhdGggZD0iTSAwLjA2MjUgMC44MDA3ODEgTCAxNzcuMDg5ODQ0IDAuODAwNzgxIEwgMTc3LjA4OTg0NCA0MS43MzgyODEgTCAwLjA2MjUgNDEuNzM4MjgxIFogTSAwLjA2MjUgMC44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iZmMxMDIwNDVmMCI+PHJlY3QgeD0iMCIgd2lkdGg9IjE3OCIgeT0iMCIgaGVpZ2h0PSI0MiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI5NjBhMzI5OTg2Ij48cGF0aCBkPSJNIDcwNy42NTIzNDQgMTEyLjM3MTA5NCBMIDc1OC4yNDIxODggMTEyLjM3MTA5NCBMIDc1OC4yNDIxODggMTMyLjM0Mzc1IEwgNzA3LjY1MjM0NCAxMzIuMzQzNzUgWiBNIDcwNy42NTIzNDQgMTEyLjM3MTA5NCAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSIxYzA1YWY0MmY3Ij48cGF0aCBkPSJNIDAuNjUyMzQ0IDAuMzcxMDk0IEwgNTEuMjQyMTg4IDAuMzcxMDk0IEwgNTEuMjQyMTg4IDIwLjM0Mzc1IEwgMC42NTIzNDQgMjAuMzQzNzUgWiBNIDAuNjUyMzQ0IDAuMzcxMDk0ICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjI2YjhmNGFiYWUiPjxyZWN0IHg9IjAiIHdpZHRoPSI1MiIgeT0iMCIgaGVpZ2h0PSIyMSIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI1YTU3OWFmNGM3Ij48cGF0aCBkPSJNIDE1My4xNzU3ODEgMTI4LjczODI4MSBMIDIwMy43NjU2MjUgMTI4LjczODI4MSBMIDIwMy43NjU2MjUgMTM1Ljk0OTIxOSBMIDE1My4xNzU3ODEgMTM1Ljk0OTIxOSBaIE0gMTUzLjE3NTc4MSAxMjguNzM4MjgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImM2ODczZDlmNGMiPjxwYXRoIGQ9Ik0gMC4xNzU3ODEgMC43MzgyODEgTCA1MC43NjU2MjUgMC43MzgyODEgTCA1MC43NjU2MjUgNy45NDkyMTkgTCAwLjE3NTc4MSA3Ljk0OTIxOSBaIE0gMC4xNzU3ODEgMC43MzgyODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOTA4NWJiNGQ5ZCI+PHJlY3QgeD0iMCIgd2lkdGg9IjUxIiB5PSIwIiBoZWlnaHQ9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz48ZyBjbGlwLXBhdGg9InVybCgjN2YwZTZjM2I4MikiPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEsIDAsIDAsIDEsIDUzLCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNiNWY2ZTc4NWViKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzczN2E2NjhhYmUpIj48cGF0aCBmaWxsPSIjZmY0OTdhIiBkPSJNIDAuNzY1NjI1IDAuODAwNzgxIEwgMTg3Ljg2MzI4MSAwLjgwMDc4MSBMIDE4Ny44NjMyODEgNDEuNzM4MjgxIEwgMC43NjU2MjUgNDEuNzM4MjgxIFogTSAwLjc2NTYyNSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCMwNWQ2OGZkZTkyKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMzQ5LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNkM2M2YjE1ZDU5KSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzQ0NjJiNjUwZGQpIj48cGF0aCBmaWxsPSIjZmY5ODVlIiBkPSJNIDAuMzk4NDM4IDAuODAwNzgxIEwgMjA1Ljg4NjcxOSAwLjgwMDc4MSBMIDIwNS44ODY3MTkgNDEuNzM4MjgxIEwgMC4zOTg0MzggNDEuNzM4MjgxIFogTSAwLjM5ODQzOCAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNkYzJiMDFmOGNiKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMjQwLCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCM2YmI4MDBmNjY4KSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2I4YTlhYTRiYjYpIj48cGF0aCBmaWxsPSIjMTNlNmVkIiBkPSJNIDAuOTI1NzgxIDAuODAwNzgxIEwgMTA5LjM0NzY1NiAwLjgwMDc4MSBMIDEwOS4zNDc2NTYgNDEuNzM4MjgxIEwgMC45MjU3ODEgNDEuNzM4MjgxIFogTSAwLjkyNTc4MSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNjYjY3OTllNWRmKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgNTU0LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCM5NjZhZjRiZWQyKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzliYjk1OGNlMDcpIj48cGF0aCBmaWxsPSIjODNmZmExIiBkPSJNIDAuODE2NDA2IDAuODAwNzgxIEwgMTQ1LjA1ODU5NCAwLjgwMDc4MSBMIDE0NS4wNTg1OTQgNDEuNzM4MjgxIEwgMC44MTY0MDYgNDEuNzM4MjgxIFogTSAwLjgxNjQwNiAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCM5MGZlYWM5ZGM0KSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgNjk5LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNmYzEwMjA0NWYwKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzhkYzAzMzM4MjYpIj48cGF0aCBmaWxsPSIjYWRhNWVlIiBkPSJNIDAuMDYyNSAwLjgwMDc4MSBMIDE3Ny4wODU5MzggMC44MDA3ODEgTCAxNzcuMDg1OTM4IDQxLjczODI4MSBMIDAuMDYyNSA0MS43MzgyODEgWiBNIDAuMDYyNSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjcuMTk5NDE4LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSAxMDUuNjA5Mzc1IC02OS4yOTY4NzUgQyAxMDUuNjA5Mzc1IC02My4xOTE0MDYgMTAzLjk2MDkzOCAtNTcuNjcxODc1IDEwMC42NzE4NzUgLTUyLjczNDM3NSBDIDk3LjM3ODkwNiAtNDcuNzk2ODc1IDkyLjU4MjAzMSAtNDQuMTY0MDYyIDg2LjI4MTI1IC00MS44NDM3NSBMIDEwOC41MTU2MjUgMCBMIDcyLjQ4NDM3NSAwIEwgNTQuNzY1NjI1IC0zNi40Njg3NSBMIDQyLjg1OTM3NSAtMzYuNDY4NzUgTCA0Mi44NTkzNzUgMCBMIDEwLjc1IDAgTCAxMC43NSAtOTkuOTM3NSBMIDcxLjkwNjI1IC05OS45Mzc1IEMgNzkuMDcwMzEyIC05OS45Mzc1IDg1LjE5NTMxMiAtOTguNTU0Njg4IDkwLjI4MTI1IC05NS43OTY4NzUgQyA5NS4zNjMyODEgLTkzLjAzNTE1NiA5OS4xODc1IC04OS4zMDQ2ODggMTAxLjc1IC04NC42MDkzNzUgQyAxMDQuMzIwMzEyIC03OS45MjE4NzUgMTA1LjYwOTM3NSAtNzQuODE2NDA2IDEwNS42MDkzNzUgLTY5LjI5Njg3NSBaIE0gNzIuOTIxODc1IC02Ny45ODQzNzUgQyA3Mi45MjE4NzUgLTcwLjU5NzY1NiA3Mi4wNDY4NzUgLTcyLjc3MzQzOCA3MC4yOTY4NzUgLTc0LjUxNTYyNSBDIDY4LjU1NDY4OCAtNzYuMjY1NjI1IDY2LjQyOTY4OCAtNzcuMTQwNjI1IDYzLjkyMTg3NSAtNzcuMTQwNjI1IEwgNDIuODU5Mzc1IC03Ny4xNDA2MjUgTCA0Mi44NTkzNzUgLTU4LjY4NzUgTCA2My45MjE4NzUgLTU4LjY4NzUgQyA2Ni40Mjk2ODggLTU4LjY4NzUgNjguNTU0Njg4IC01OS41ODIwMzEgNzAuMjk2ODc1IC02MS4zNzUgQyA3Mi4wNDY4NzUgLTYzLjE2NDA2MiA3Mi45MjE4NzUgLTY1LjM2NzE4OCA3Mi45MjE4NzUgLTY3Ljk4NDM3NSBaIE0gNzIuOTIxODc1IC02Ny45ODQzNzUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjIuNzgxNDQxLCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3Ny43MTg3NSAwIEwgNzMuNSAtMTQuMDkzNzUgTCAzOC41IC0xNC4wOTM3NSBMIDM0LjI4MTI1IDAgTCAxLjQ1MzEyNSAwIEwgMzcuOTIxODc1IC05OS45Mzc1IEwgNzUuMjUgLTk5LjkzNzUgTCAxMTEuNzAzMTI1IDAgWiBNIDQ1LjE3MTg3NSAtMzYuNDY4NzUgTCA2Ni44MjgxMjUgLTM2LjQ2ODc1IEwgNTYuMzU5Mzc1IC03Mi4wNDY4NzUgTCA1NS43ODEyNSAtNzIuMDQ2ODc1IFogTSA0NS4xNzE4NzUgLTM2LjQ2ODc1ICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE4LjM2MzQ2MywgMTY1Ljk3OTA3OCkiPjxnPjxwYXRoIGQ9Ik0gODIuMjE4NzUgMCBMIDQwLjIzNDM3NSAtNDguNTE1NjI1IEwgNDAuMjM0Mzc1IDAgTCAxMC43NSAwIEwgMTAuNzUgLTk5LjkzNzUgTCAzOC43ODEyNSAtOTkuOTM3NSBMIDgwLjc2NTYyNSAtNTAuNzAzMTI1IEwgODAuNzY1NjI1IC05OS45Mzc1IEwgMTEwLjI1IC05OS45Mzc1IEwgMTEwLjI1IDAgWiBNIDgyLjIxODc1IDAgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMjEuOTM0OTg0LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3OC40Mzc1IC05OS45Mzc1IEwgMTE4LjI1IC05OS45Mzc1IEwgODIuMzU5Mzc1IC01OC44MjgxMjUgTCAxMTguOTY4NzUgMCBMIDgxLjA2MjUgMCBMIDYwLjI4MTI1IC0zNi42MDkzNzUgTCA0Mi44NTkzNzUgLTIyLjM3NSBMIDQyLjg1OTM3NSAwIEwgMTAuNzUgMCBMIDEwLjc1IC05OS45Mzc1IEwgNDIuODU5Mzc1IC05OS45Mzc1IEwgNDIuODU5Mzc1IC01Ny4yMzQzNzUgWiBNIDc4LjQzNzUgLTk5LjkzNzUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MjUuNTA2NTA1LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA4Mi4yMTg3NSAwIEwgNDAuMjM0Mzc1IC00OC41MTU2MjUgTCA0MC4yMzQzNzUgMCBMIDEwLjc1IDAgTCAxMC43NSAtOTkuOTM3NSBMIDM4Ljc4MTI1IC05OS45Mzc1IEwgODAuNzY1NjI1IC01MC43MDMxMjUgTCA4MC43NjU2MjUgLTk5LjkzNzUgTCAxMTAuMjUgLTk5LjkzNzUgTCAxMTAuMjUgMCBaIE0gODIuMjE4NzUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyOS4wNzgwMjYsIDE2NS45NzkwNzgpIj48Zz48cGF0aCBkPSJNIDEyLjIwMzEyNSAwIEwgMTIuMjAzMTI1IC05OS45Mzc1IEwgNDQuMzEyNSAtOTkuOTM3NSBMIDQ0LjMxMjUgMCBaIE0gMTIuMjAzMTI1IDAgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NjguMTUyNDU5LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA2MS4wMTU2MjUgLTEwMS42ODc1IEMgNzAuNTk3NjU2IC0xMDEuNjg3NSA3OS4yMTA5MzggLTEwMC4yMzQzNzUgODYuODU5Mzc1IC05Ny4zMjgxMjUgQyA5NC41MTU2MjUgLTk0LjQyMTg3NSAxMDAuNTkzNzUgLTkwLjEzMjgxMiAxMDUuMDkzNzUgLTg0LjQ2ODc1IEMgMTA5LjYwMTU2MiAtNzguODAwNzgxIDExMS44NTkzNzUgLTcxLjg5ODQzOCAxMTEuODU5Mzc1IC02My43NjU2MjUgTCA4MS4yMDMxMjUgLTYzLjc2NTYyNSBDIDgxLjIwMzEyNSAtNjcuOTI5Njg4IDc5LjM1OTM3NSAtNzEuMjk2ODc1IDc1LjY3MTg3NSAtNzMuODU5Mzc1IEMgNzEuOTkyMTg4IC03Ni40Mjk2ODggNjcuNTM5MDYyIC03Ny43MTg3NSA2Mi4zMTI1IC03Ny43MTg3NSBDIDU0Ljc1NzgxMiAtNzcuNzE4NzUgNDkuMDQ2ODc1IC03NS43MDcwMzEgNDUuMTcxODc1IC03MS42ODc1IEMgNDEuMjk2ODc1IC02Ny42NjQwNjIgMzkuMzU5Mzc1IC02MS45NzY1NjIgMzkuMzU5Mzc1IC01NC42MjUgTCAzOS4zNTkzNzUgLTQ1LjMyODEyNSBDIDM5LjM1OTM3NSAtMzcuOTYwOTM4IDQxLjI5Njg3NSAtMzIuMjY5NTMxIDQ1LjE3MTg3NSAtMjguMjUgQyA0OS4wNDY4NzUgLTI0LjIyNjU2MiA1NC43NTc4MTIgLTIyLjIxODc1IDYyLjMxMjUgLTIyLjIxODc1IEMgNjcuNTM5MDYyIC0yMi4yMTg3NSA3MS45OTIxODggLTIzLjQ1MzEyNSA3NS42NzE4NzUgLTI1LjkyMTg3NSBDIDc5LjM1OTM3NSAtMjguMzk4NDM4IDgxLjIwMzEyNSAtMzEuNTcwMzEyIDgxLjIwMzEyNSAtMzUuNDM3NSBMIDU4LjU0Njg3NSAtMzUuNDM3NSBMIDU4LjU0Njg3NSAtNTUuNzgxMjUgTCAxMTEuODU5Mzc1IC01NS43ODEyNSBMIDExMS44NTkzNzUgMCBMIDk1LjI5Njg3NSAwIEwgOTIuMDkzNzUgLTkuODc1IEMgODIuOTg4MjgxIC0yLjEyNSA3MS4wNzgxMjUgMS43NSA1Ni4zNTkzNzUgMS43NSBDIDM5Ljc5Njg3NSAxLjc1IDI3LjM0NzY1NiAtMi41ODIwMzEgMTkuMDE1NjI1IC0xMS4yNSBDIDEwLjY5MTQwNiAtMTkuOTI1NzgxIDYuNTMxMjUgLTMyLjgzMjAzMSA2LjUzMTI1IC00OS45Njg3NSBDIDYuNTMxMjUgLTY2LjkxNDA2MiAxMS4yNSAtNzkuNzY5NTMxIDIwLjY4NzUgLTg4LjUzMTI1IEMgMzAuMTMyODEyIC05Ny4zMDA3ODEgNDMuNTc4MTI1IC0xMDEuNjg3NSA2MS4wMTU2MjUgLTEwMS42ODc1IFogTSA2MS4wMTU2MjUgLTEwMS42ODc1ICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjcxLjcyMzk4LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3OC4xNTYyNSAwIEwgNzguMTU2MjUgLTM3LjkyMTg3NSBMIDQyLjg1OTM3NSAtMzcuOTIxODc1IEwgNDIuODU5Mzc1IDAgTCAxMC43NSAwIEwgMTAuNzUgLTk5LjkzNzUgTCA0Mi44NTkzNzUgLTk5LjkzNzUgTCA0Mi44NTkzNzUgLTYzLjQ4NDM3NSBMIDc4LjE1NjI1IC02My40ODQzNzUgTCA3OC4xNTYyNSAtOTkuOTM3NSBMIDExMC4yNSAtOTkuOTM3NSBMIDExMC4yNSAwIFogTSA3OC4xNTYyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzc1LjI5NTUwMiwgMTY1Ljk3OTA3OCkiPjxnPjxwYXRoIGQ9Ik0gNjguMjgxMjUgLTc0LjM3NSBMIDY4LjI4MTI1IDAgTCAzNi4xNzE4NzUgMCBMIDM2LjE3MTg3NSAtNzQuMzc1IEwgMy4zNDM3NSAtNzQuMzc1IEwgMy4zNDM3NSAtOTkuOTM3NSBMIDEwMC45NTMxMjUgLTk5LjkzNzUgTCAxMDAuOTUzMTI1IC03NC4zNzUgWiBNIDY4LjI4MTI1IC03NC4zNzUgIi8+PC9nPjwvZz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoIzk2MGEzMjk5ODYpIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCA3MDcsIDExMikiPjxnIGNsaXAtcGF0aD0idXJsKCMyNmI4ZjRhYmFlKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzFjMDVhZjQyZjcpIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNIDAuNjUyMzQ0IDAuMzcxMDk0IEwgNTEuMjA3MDMxIDAuMzcxMDk0IEwgNTEuMjA3MDMxIDIwLjM0Mzc1IEwgMC42NTIzNDQgMjAuMzQzNzUgWiBNIDAuNjUyMzQ0IDAuMzcxMDk0ICIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9nPjwvZz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoIzVhNTc5YWY0YzcpIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCAxNTMsIDEyOCkiPjxnIGNsaXAtcGF0aD0idXJsKCM5MDg1YmI0ZDlkKSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2M2ODczZDlmNGMpIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNIDAuMTc1NzgxIDAuNzM4MjgxIEwgNTAuNzYxNzE5IDAuNzM4MjgxIEwgNTAuNzYxNzE5IDcuOTQ5MjE5IEwgMC4xNzU3ODEgNy45NDkyMTkgWiBNIDAuMTc1NzgxIDAuNzM4MjgxICIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmOTg1ZSIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNjkuODg5NTAzLCAyMjIuNDIxODA5KSI+PGc+PHBhdGggZD0iTSAyOC4yMzQzNzUgLTQ3LjUgQyAzNi4yODUxNTYgLTQ3LjUgNDIuNTAzOTA2IC00NS40NDE0MDYgNDYuODkwNjI1IC00MS4zMjgxMjUgQyA1MS4yNzM0MzggLTM3LjIxMDkzOCA1My40Njg3NSAtMzEuMjE4NzUgNTMuNDY4NzUgLTIzLjM0Mzc1IEMgNTMuNDY4NzUgLTE1LjQ2ODc1IDUxLjI3MzQzOCAtOS40NzI2NTYgNDYuODkwNjI1IC01LjM1OTM3NSBDIDQyLjUwMzkwNiAtMS4yNDIxODggMzYuMjg1MTU2IDAuODEyNSAyOC4yMzQzNzUgMC44MTI1IEMgMjAuMTc5Njg4IDAuODEyNSAxMy45Njg3NSAtMS4yMzQzNzUgOS41OTM3NSAtNS4zMjgxMjUgQyA1LjIyNjU2MiAtOS40MjE4NzUgMy4wNDY4NzUgLTE1LjQyNTc4MSAzLjA0Njg3NSAtMjMuMzQzNzUgQyAzLjA0Njg3NSAtMzEuMjU3ODEyIDUuMjI2NTYyIC0zNy4yNjU2MjUgOS41OTM3NSAtNDEuMzU5Mzc1IEMgMTMuOTY4NzUgLTQ1LjQ1MzEyNSAyMC4xNzk2ODggLTQ3LjUgMjguMjM0Mzc1IC00Ny41IFogTSAyOC4yMzQzNzUgLTM2LjMxMjUgQyAyNS4wMTU2MjUgLTM2LjMxMjUgMjIuNTY2NDA2IC0zNS4zMzU5MzggMjAuODkwNjI1IC0zMy4zOTA2MjUgQyAxOS4yMjI2NTYgLTMxLjQ0MTQwNiAxOC4zOTA2MjUgLTI4LjgxNjQwNiAxOC4zOTA2MjUgLTI1LjUxNTYyNSBMIDE4LjM5MDYyNSAtMjEuMTcxODc1IEMgMTguMzkwNjI1IC0xNy44NjcxODggMTkuMjIyNjU2IC0xNS4yNDIxODggMjAuODkwNjI1IC0xMy4yOTY4NzUgQyAyMi41NjY0MDYgLTExLjM0NzY1NiAyNS4wMTU2MjUgLTEwLjM3NSAyOC4yMzQzNzUgLTEwLjM3NSBDIDMxLjQ0MTQwNiAtMTAuMzc1IDMzLjg5NDUzMSAtMTEuMzQ3NjU2IDM1LjU5Mzc1IC0xMy4yOTY4NzUgQyAzNy4yODkwNjIgLTE1LjI0MjE4OCAzOC4xNDA2MjUgLTE3Ljg2NzE4OCAzOC4xNDA2MjUgLTIxLjE3MTg3NSBMIDM4LjE0MDYyNSAtMjUuNTE1NjI1IEMgMzguMTQwNjI1IC0yOC44MTY0MDYgMzcuMjg5MDYyIC0zMS40NDE0MDYgMzUuNTkzNzUgLTMzLjM5MDYyNSBDIDMzLjg5NDUzMSAtMzUuMzM1OTM4IDMxLjQ0MTQwNiAtMzYuMzEyNSAyOC4yMzQzNzUgLTM2LjMxMjUgWiBNIDI4LjIzNDM3NSAtMzYuMzEyNSAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0MS44OTA2MTYsIDIyMi40MjE4MDkpIj48Zz48cGF0aCBkPSJNIDM4LjQwNjI1IDAgTCAxOC43OTY4NzUgLTIyLjY3MTg3NSBMIDE4Ljc5Njg3NSAwIEwgNS4wMTU2MjUgMCBMIDUuMDE1NjI1IC00Ni42ODc1IEwgMTguMTI1IC00Ni42ODc1IEwgMzcuNzM0Mzc1IC0yMy42ODc1IEwgMzcuNzM0Mzc1IC00Ni42ODc1IEwgNTEuNSAtNDYuNjg3NSBMIDUxLjUgMCBaIE0gMzguNDA2MjUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMy44OTE3MywgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gNS4wMTU2MjUgLTQ2LjY4NzUgTCAyMC4wMTU2MjUgLTQ2LjY4NzUgTCAyMC4wMTU2MjUgLTExLjkzNzUgTCA0My45Njg3NSAtMTEuOTM3NSBMIDQzLjk2ODc1IDAgTCA1LjAxNTYyNSAwIFogTSA1LjAxNTYyNSAtNDYuNjg3NSAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NC42MjgxMTMsIDIyMi40MjE4MDkpIj48Zz48cGF0aCBkPSJNIDUuNzAzMTI1IDAgTCA1LjcwMzEyNSAtNDYuNjg3NSBMIDIwLjcwMzEyNSAtNDYuNjg3NSBMIDIwLjcwMzEyNSAwIFogTSA1LjcwMzEyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZjk4NWUiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTE2LjQ5OTQwOCwgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gMzguNDA2MjUgMCBMIDE4Ljc5Njg3NSAtMjIuNjcxODc1IEwgMTguNzk2ODc1IDAgTCA1LjAxNTYyNSAwIEwgNS4wMTU2MjUgLTQ2LjY4NzUgTCAxOC4xMjUgLTQ2LjY4NzUgTCAzNy43MzQzNzUgLTIzLjY4NzUgTCAzNy43MzQzNzUgLTQ2LjY4NzUgTCA1MS41IC00Ni42ODc1IEwgNTEuNSAwIFogTSAzOC40MDYyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZjk4NWUiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTg4LjUwMDUyMiwgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gNS4wMTU2MjUgLTQ2LjY4NzUgTCA0NS4zOTA2MjUgLTQ2LjY4NzUgTCA0NS4zOTA2MjUgLTM1LjQ4NDM3NSBMIDIwLjAxNTYyNSAtMzUuNDg0Mzc1IEwgMjAuMDE1NjI1IC0yOS4wNDY4NzUgTCA0MS43MzQzNzUgLTI5LjA0Njg3NSBMIDQxLjczNDM3NSAtMTguMzI4MTI1IEwgMjAuMDE1NjI1IC0xOC4zMjgxMjUgTCAyMC4wMTU2MjUgLTExLjIwMzEyNSBMIDQ1Ljg3NSAtMTEuMjAzMTI1IEwgNDUuODc1IDAgTCA1LjAxNTYyNSAwIFogTSA1LjAxNTYyNSAtNDYuNjg3NSAiLz48L2c+PC9nPjwvZz48L3N2Zz4=" alt="Ranknight Online logo">
+    <h1>Štatistiky</h1>
+    <p class="subtitle">Prehľad položiek, ktoré sa v spoločných hrách umiestňujú najvyššie, najnižšie alebo tak akurát uprostred.</p>
+  </header>
+
+  <section class="summary-row" aria-label="Prehľad a metodika">
+    <section class="section methodology">
+      <div class="method-heading">
+        <div>
+          <h2>Ako sa štatistiky počítajú?</h2>
+        </div>
+      </div>
+      <p class="section-desc">Každá položka získava v jednej hre pozíciu od 1 do 15. Tu vidíš priemerné umiestnenie zo všetkých odohraných hier. Nižšie číslo znamená lepší výsledok.</p>
+      <div class="method-points">
+        <div><strong>Priemerná pozícia</strong><span>Priemer všetkých zaznamenaných umiestnení položky alebo kategórie.</span></div>
+        <div><strong>Počet hodnotení</strong><span>Počet hier, v ktorých sa položka alebo kategória objavila.</span></div>
+      </div>
+    </section>
+    <aside class="metric game-metric">
+      <h2 class="games-heading">Odohrané hry</h2>
+      <div class="metric-value" id="gamesCount">—</div>
+      <div class="metric-note">dokončené a uložené hry</div>
+      <div class="metric-subnote">Uložené umiestnenia: <strong id="resultsCount">—</strong> <span>(všetky zaznamenané pozície)</span></div>
+    </aside>
+  </section>
+
+  <section class="section monthly-word" aria-live="polite">
+    <div>
+      <div class="monthly-kicker">Také nemastné, neslané, ...</div>
+      <h2 id="monthlyTitle">Mediánové slovo</h2>
+      <p class="monthly-desc">Slovo presne uprostred mesačného poradia hodnotených slov.</p>
+    </div>
+    <div class="monthly-result">
+      <div class="monthly-name" id="monthlyName">Načítavam…</div>
+      <div class="monthly-meta" id="monthlyMeta"></div>
+    </div>
+  </section>
+
+  <section class="recent-game" id="recentGame" aria-live="polite">
+    <p id="recentGameText">Načítavam informácie o poslednej hre…</p>
+  </section>
+
+  <section class="section stats-panel">
+    <div class="stats-heading">
+      <div>
+        <div class="method-kicker">Objav výsledky</div>
+        <h2>Štatistiky Ranknightu</h2>
+
+      </div>
+    </div>
+    <div class="stats-tabs" role="tablist" aria-label="Typ štatistík">
+      <button class="stats-tab active" type="button" role="tab" aria-selected="true" data-view="best-items">Najlepšie veci</button>
+      <button class="stats-tab" type="button" role="tab" aria-selected="false" data-view="worst-items">Najhoršie veci</button>
+      <button class="stats-tab" type="button" role="tab" aria-selected="false" data-view="categories">Kategórie</button>
+    </div>
+    <div class="stats-list-heading">
+      <h3 id="listTitle">Najlepšie veci</h3>
+      <p id="listDescription">Položky s najnižšou priemernou pozíciou.</p>
+    </div>
+    <div class="list" id="itemsList"><div class="empty">Načítavam…</div></div>
+  </section>
+
+  <nav class="actions" aria-label="Akcie štatistík">
+    <div class="start-action">
+      <a class="link-btn primary" href="ranknight-online.html">Spustiť Ranknight</a>
+    </div>
+    <button class="refresh-btn" id="refreshButton" type="button">↻ Obnoviť štatistiky</button>
+    <div class="status" id="status" role="status">Načítavam štatistiky zo spoločnej databázy…</div>
+  </nav>
+  <footer>Ranknight · Štatistiky sa načítavajú priamo zo spoločnej databázy.</footer><script>
+(() => {
+  const SUPABASE_URL = "https://yxyyjtyjgbamrclyhgyo.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT";
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const number = value => new Intl.NumberFormat('sk-SK', {maximumFractionDigits: 0}).format(value);
+  const averageNumber = value => Number(value).toFixed(1);
+
+  async function getTable(table, select) {
+    const url = `${SUPABASE_URL}/rest/v1/${table}?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=${encodeURIComponent(select)}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`${table} · HTTP ${response.status} ${detail}`);
+    }
+    return response.json();
+  }
+
+  let allResults = [];
+  let activeView = 'best-items';
+
+  const viewConfig = {
+    'best-items': {title:'Najlepšie veci', description:'Položky s najnižšou priemernou pozíciou.', type:'item', direction:'asc'},
+    'worst-items': {title:'Najhoršie veci', description:'Položky s najvyššou priemernou pozíciou.', type:'item', direction:'desc'},
+    'categories': {title:'Kategórie', description:'Všetky kategórie zoradené od najlepšej po najhoršiu podľa priemernej pozície.', type:'category', direction:'asc'}
+  };
+
+  function aggregate(rows, type) {
+    const grouped = new Map();
+    rows.forEach(row => {
+      const rawName = type === 'category' ? row.category : row.item_name;
+      const name = String(rawName || '').trim();
+      if (!name) return;
+      const key = name.toLocaleLowerCase('sk');
+      if (!grouped.has(key)) grouped.set(key, {name, total:0, count:0, top3:0, flop3:0});
+      const entry = grouped.get(key);
+      const rank = Number(row.rank);
+      if (!Number.isFinite(rank) || rank < 1 || rank > 15) return;
+      entry.total += rank;
+      entry.count++;
+      if (rank <= 3) entry.top3++;
+      if (rank >= 13) entry.flop3++;
+    });
+    return [...grouped.values()]
+      .filter(entry => entry.count > 0)
+      .map(entry => ({...entry, average:entry.total/entry.count}))
+      .sort((a,b) => a.average-b.average || b.count-a.count || a.name.localeCompare(b.name,'sk'));
+  }
+
+  function renderRecentGame(games, results) {
+    const completed = (Array.isArray(games) ? games : [])
+      .filter(game => game && game.id && game.created_at)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const latest = completed.find(game => (Array.isArray(results) ? results : []).some(row =>
+      String(row.game_id) === String(game.id) && Number(row.rank) === 1 && String(row.item_name || '').trim()
+    ));
+    if (!latest) {
+      $('recentGameText').textContent = 'Zatiaľ nie je dostupná žiadna dokončená hra.';
+      return;
+    }
+    const best = results.find(row => String(row.game_id) === String(latest.id) && Number(row.rank) === 1 && String(row.item_name || '').trim());
+    const date = new Date(latest.created_at);
+    const dateParts = new Intl.DateTimeFormat('sk-SK', {
+      timeZone:'Europe/Prague', day:'2-digit', month:'2-digit', year:'numeric'
+    }).formatToParts(date);
+    const datePart = type => dateParts.find(part => part.type === type)?.value || '';
+    const dateText = `${datePart('day')}.${datePart('month')}.${datePart('year')}`;
+    const timeText = new Intl.DateTimeFormat('sk-SK', {
+      timeZone:'Europe/Prague', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    }).format(date);
+    $('recentGameText').innerHTML = `Naposledy hral hráč <strong>${esc(latest.player_nickname || 'Neznámy hráč')}</strong> dňa <strong>${esc(dateText)}</strong> o <strong>${esc(timeText)}</strong> a za najlepšiu vec vybral <strong>${esc(best.item_name)}</strong>.`;
+  }
+
+  function renderMonthlyWord(results, games) {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const monthAdjectives = [
+      'januárové', 'februárové', 'marcové', 'aprílové',
+      'májové', 'júnové', 'júlové', 'augustové',
+      'septembrové', 'októbrové', 'novembrové', 'decembrové'
+    ];
+    const monthAdjective = monthAdjectives[now.getMonth()];
+    $('monthlyTitle').textContent = `${monthAdjective.charAt(0).toLocaleUpperCase('sk-SK') + monthAdjective.slice(1)} mediánové slovo`;
+
+    const gameDates = new Map((Array.isArray(games) ? games : []).map(game => [
+      String(game.id),
+      game.created_at ? new Date(game.created_at) : null
+    ]));
+
+    const monthlyRows = (Array.isArray(results) ? results : []).filter(row => {
+      const date = gameDates.get(String(row.game_id));
+      return date instanceof Date && Number.isFinite(date.getTime()) &&
+        date >= monthStart && date < nextMonthStart &&
+        String(row.item_name || '').trim() &&
+        Number.isFinite(Number(row.rank)) && Number(row.rank) >= 1 && Number(row.rank) <= 15;
+    });
+
+    const monthlyItems = aggregate(monthlyRows, 'item');
+    if (!monthlyItems.length) {
+      $('monthlyName').textContent = 'Zatiaľ bez slova';
+      $('monthlyMeta').textContent = 'V tomto mesiaci ešte nebolo zaznamenané žiadne hodnotenie.';
+      return;
+    }
+
+    // Sort by average rank; for an even number of distinct words, choose
+    // the middle candidate that received more individual ratings.
+    const ordered = [...monthlyItems].sort((a,b) =>
+      a.average-b.average || b.count-a.count || a.name.localeCompare(b.name,'sk')
+    );
+    const middle = Math.floor((ordered.length - 1) / 2);
+    let chosen = ordered[middle];
+    if (ordered.length % 2 === 0) {
+      const other = ordered[middle + 1];
+      if (other.count > chosen.count ||
+          (other.count === chosen.count && other.average < chosen.average)) {
+        chosen = other;
+      }
+    }
+
+    $('monthlyName').textContent = chosen.name;
+    $('monthlyMeta').textContent = `${number(chosen.count)} ${chosen.count === 1 ? 'hodnotenie' : 'hodnotení'} · priemerná pozícia ${averageNumber(chosen.average)}`;
+  }
+
+  function renderStats() {
+    const config = viewConfig[activeView];
+    const sorted = aggregate(allResults, config.type).sort((a,b) => {
+      const byAverage = config.direction === 'asc' ? a.average-b.average : b.average-a.average;
+      return byAverage || b.count-a.count || a.name.localeCompare(b.name,'sk');
+    });
+    // Keep equal average positions together in one shared ranking place.
+    const groupedPlaces = [];
+    sorted.forEach(item => {
+      const previous = groupedPlaces[groupedPlaces.length - 1];
+      if (previous && previous.average === item.average) previous.items.push(item);
+      else groupedPlaces.push({average:item.average, items:[item]});
+    });
+    const visiblePlaces = [];
+    let visibleCount = 0;
+    for (const place of groupedPlaces) {
+      if (visibleCount >= 10) break;
+      visiblePlaces.push(place);
+      visibleCount += place.items.length;
+    }
+    const visible = visiblePlaces.flatMap(place => place.items);
+
+    $('listTitle').textContent = config.title;
+    $('listDescription').textContent = config.description;
+
+    if (!visible.length) {
+      $('itemsList').innerHTML = '<div class="empty">Pre tento prehľad zatiaľ nie sú dostupné údaje.</div>';
+      return;
+    }
+
+    const values = visible.map(item => item.average);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    let itemIndex = 0;
+    $('itemsList').innerHTML = visiblePlaces.map((place, placeIndex) => {
+      // Tied items share one place; the next distinct score advances by one place.
+      const rank = placeIndex + 1;
+      const medal = rank === 1 ? 'medal medal-gold' : rank === 2 ? 'medal medal-silver' : rank === 3 ? 'medal medal-bronze' : '';
+      const placeLabel = rank === 1 || rank === 2 || rank === 3
+        ? '<span aria-label="medailové umiestnenie">★</span>'
+        : String(rank);
+      const rows = place.items.map(item => {
+        const index = itemIndex++;
+        const relative = max === min ? 100 : ((item.average-min)/(max-min))*100;
+        const width = config.direction === 'asc'
+          ? Math.max(12, 100-relative*0.72)
+          : Math.max(12, 28+relative*0.72);
+        const rankBadges = config.type === 'item' ? [
+          item.top3 > 0 ? `<span class="rank-badge top">TOP3 · ${number(item.top3)}×</span>` : '',
+          item.flop3 > 0 ? `<span class="rank-badge flop">FLOP3 · ${number(item.flop3)}×</span>` : ''
+        ].filter(Boolean).join('') : '';
+        return `<div class="item-detail-row">
+          <div>
+            <div class="item-title-line">
+              <div class="item-name">${esc(item.name)}</div>
+              <div class="item-meta">
+                ${rankBadges}
+                <span>${number(item.count)} ${item.count === 1 ? 'hodnotenie' : 'hodnotení'}</span>
+              </div>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div>
+          </div>
+          <div class="item-value">${averageNumber(item.average)}</div>
+        </div>`;
+      }).join('');
+      return `<div class="item-group">
+        <div class="position ${medal}">${placeLabel}</div>
+        <div class="item-group-rows">${rows}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderItems(rows) {
+    allResults = rows;
+    renderStats();
+  }
+
+  async function loadStats() {
+    $('status').classList.remove('error');
+    $('status').textContent = 'Načítavam štatistiky zo spoločnej databázy…';
+    $('refreshButton').disabled = true;
+    try {
+      const [games, results] = await Promise.all([
+        getTable('games', 'id,player_nickname,created_at'),
+        getTable('game_results', 'game_id,item_name,category,info,rank,score')
+      ]);
+      const validGames = Array.isArray(games) ? games : [];
+      const validResults = Array.isArray(results) ? results : [];
+      $('gamesCount').textContent = number(validGames.length);
+      $('resultsCount').textContent = number(validResults.length);
+      renderRecentGame(validGames, validResults);
+      renderMonthlyWord(validResults, validGames);
+      renderItems(validResults);
+      $('status').textContent = 'Štatistiky sú aktuálne načítané.';
+    } catch (error) {
+      console.error('Ranknight stats error:', error);
+      $('status').classList.add('error');
+      $('status').textContent = 'Štatistiky sa nepodarilo načítať: ' + (error && error.message ? error.message : String(error));
+      $('itemsList').innerHTML = '<div class="empty">Skontroluj verejné oprávnenia na čítanie tabuliek games a game_results v Supabase.</div>';
+    } finally {
+      $('refreshButton').disabled = false;
+    }
+  }
+
+  document.querySelectorAll('.stats-tab').forEach(button => {
+    button.addEventListener('click', () => {
+      activeView = button.dataset.view;
+      document.querySelectorAll('.stats-tab').forEach(tab => {
+        const selected = tab === button;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+      renderStats();
+    });
+  });
+  $('refreshButton').addEventListener('click', loadStats);
+  loadStats();
+})();
+</script>
+</body>
+</html>

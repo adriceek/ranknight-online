@@ -601,12 +601,129 @@ $('completionOverlay').hidden=false;
 </style>
 
 <style>
-/* Final item-card alignment and watermark placement */
-.item-card{position:relative;text-align:center}
-.item-card .item-caption{display:block;width:100%;margin-left:auto;margin-right:auto;text-align:center}
-.item-card .item-line{display:flex;width:100%;justify-content:center;align-items:center;text-align:center;margin-left:auto;margin-right:auto}
-.item-card .current-item{display:block;width:100%;margin-left:auto;margin-right:auto;text-align:center;justify-self:center}
-.item-card::before{background-size:190% auto!important;background-position:right bottom!important;background-repeat:no-repeat!important;opacity:.20!important}
+/* Center the evaluated item in both axes while keeping its category above. */
+.item-card{position:relative!important;min-height:142px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:24px 18px 24px!important;text-align:center!important}
+.item-card .item-caption{position:absolute!important;top:22px!important;left:0!important;right:0!important;width:100%!important;margin:0!important;text-align:center!important}
+.item-card .item-line{position:static!important;display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;width:100%!important;margin:20px 0 0!important;text-align:center!important}
+.item-card .current-item{display:block!important;width:100%!important;margin:0 auto!important;text-align:center!important}
+.item-card::before{background-size:150% auto!important;background-position:center center!important;opacity:.16!important}
+/* Keep the confirmation control visibly rainbow and animated. */
+#confirmRank.in-grid{background:linear-gradient(110deg,#ff4b91,#ff9b55,#ffe45e,#65e6a5,#42c9ee,#8a78ef,#d56adf,#ff4b91)!important;background-size:300% 100%!important;color:#fff!important;animation:ranknightRainbowMove 5s linear infinite,ranknightRainbowGlow 2.4s ease-in-out infinite alternate!important}
+#confirmRank.in-grid:disabled{opacity:.72!important;filter:saturate(.9)!important}
+</style>
+
+<style>
 .game-instruction{font-size:12px!important}
 #selectedRankMessage{font-size:12px!important;font-weight:700!important}
+</style>
+
+<style>
+#confirmRank.in-grid{
+  background:linear-gradient(110deg,
+    #ffd5e5 0%,
+    #ffe2cc 16%,
+    #fff1bd 32%,
+    #d8f6df 48%,
+    #d5f1ff 64%,
+    #e4dcff 80%,
+    #f6d8f2 100%)!important;
+  background-size:300% 300%!important;
+  color:#102b50!important;
+  text-shadow:none!important;
+  border:1px solid rgba(16,43,80,.12)!important;
+  box-shadow:0 4px 13px rgba(89,112,160,.16)!important;
+  animation:ranknightPastelRainbow 7s ease-in-out infinite alternate!important;
+}
+#confirmRank.in-grid:disabled{opacity:.82!important;filter:saturate(.88)!important}
+#confirmRank.in-grid:not(:disabled):hover{filter:brightness(1.035)!important;transform:translateY(-2px)}
+@keyframes ranknightPastelRainbow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@media(prefers-reduced-motion:reduce){#confirmRank.in-grid{animation:none!important}}
+</style>
+
+<style>
+/* Match the button's rainbow movement to the animated top strip. */
+#confirmRank.in-grid{
+  background:linear-gradient(90deg,
+    #ffd5e5 0%,#ffe2cc 16%,#fff1bd 32%,#d8f6df 48%,
+    #d5f1ff 64%,#e4dcff 80%,#f6d8f2 100%)!important;
+  background-size:220% 100%!important;
+  background-position:100% 0!important;
+  animation:ranknightTopShimmer 8s linear infinite!important;
+  color:#102b50!important;
+}
+@media(prefers-reduced-motion:reduce){#confirmRank.in-grid{animation:none!important}}
+</style>
+
+<style>
+/* Strong, clearly visible left-to-right pastel rainbow motion */
+#confirmRank.in-grid{
+  background-image:linear-gradient(105deg,
+    #ffc5df 0%,
+    #ffd8bd 14%,
+    #fff0a8 28%,
+    #c9f3d4 42%,
+    #bdeaff 56%,
+    #d5caff 70%,
+    #f0c6ed 84%,
+    #ffc5df 100%)!important;
+  background-size:400% 100%!important;
+  background-position:0% 50%!important;
+  animation:ranknightButtonRainbowTravel 3.2s linear infinite!important;
+  color:#102b50!important;
+}
+@keyframes ranknightButtonRainbowTravel{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+</style>
+
+
+<style id="ranknight-button-smooth-carousel-override">
+#confirmRank.in-grid{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  color:#102b50!important;
+  border:1px solid rgba(16,43,80,.12)!important;
+}
+#confirmRank.in-grid::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-1px;
+  border-radius:inherit;
+  background:linear-gradient(90deg,
+    #ffc5df 0%,#ffddc3 16.66%,#fff0ae 33.33%,
+    #c9f0d2 50%,#bfeaff 66.66%,#d8ceff 83.33%,#ffc5df 100%);
+  background-size:300% 100%;
+  animation:ranknightCarouselColors 12s linear infinite!important;
+  pointer-events:none;
+}
+@keyframes ranknightCarouselColors{
+  0%{background-position:0% 50%;filter:hue-rotate(0deg)}
+  100%{background-position:300% 50%;filter:hue-rotate(360deg)}
+}
+#confirmRank.in-grid:disabled{opacity:1!important;filter:saturate(.9)!important}
+</style>
+
+
+<style id="ranknight-matched-result-hover">
+.result-actions .restart{
+  transition:transform .18s,filter .18s,border-color .18s!important;
+  border:1px solid rgba(214,173,78,.55)!important;
+}
+.result-actions .restart:hover{
+  transform:translateY(-2px)!important;
+  filter:brightness(1.12)!important;
+  border-color:#f3dda0!important;
+}
+.result-actions .restart:active{
+  transform:translateY(0)!important;
+}
 </style>

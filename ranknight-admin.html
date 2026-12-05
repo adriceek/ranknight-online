@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1930"><title>Ranknight · Administrácia návrhov</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap");
+
+:root{--navy:#0b1930;--gold:#d6ad4e;--gold2:#f3dda0;--ink:#17243a;--line:#e6eaf0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 18px 55px;background:radial-gradient(ellipse at top,#193657 0%,#0b1930 58%,#071222 100%);font-family:Inter,Arial,sans-serif;color:#f5f7fb}
+.shell{width:min(1050px,100%);margin:auto}header{text-align:center;margin:0 auto 25px}.logo{display:block;width:min(300px,78%);max-height:110px;object-fit:contain;margin:0 auto 12px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:var(--gold2);margin:0 0 9px}h1{font-size:clamp(27px,5vw,41px);font-weight:850;margin:0;color:#e5bd63;letter-spacing:-.045em}
+.subtitle{margin:10px auto 0;color:#b8c6d8;line-height:1.6;font-size:14px}.card{background:#fff;color:var(--ink);border-radius:20px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px #0004}
+.login{max-width:460px;margin:auto;padding:clamp(22px,5vw,38px);border:1px solid rgba(255,255,255,.55);border-radius:22px}
+.login h2{font-size:21px;font-weight:900;letter-spacing:-.025em;color:#17243a;margin:0 0 22px}
+.login label{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:15px;font-weight:900;color:#1b2c43;letter-spacing:-.015em}
+.login label:before{content:"";display:block;width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#f0d58b,#bd8d2d);box-shadow:0 2px 5px rgba(185,135,39,.2)}
+.login input{display:block;width:100%;padding:15px 16px;border:1px solid #d9e0e9;border-radius:13px;font:600 15px Inter,Arial,sans-serif;color:#17243a;background:linear-gradient(180deg,#fff,#f8fafc);outline:none;box-shadow:0 3px 10px rgba(20,39,65,.045),inset 0 1px 0 #fff;transition:border-color .18s,box-shadow .18s,background .18s;margin:0 0 21px}
+.login input::placeholder{color:#9aa6b5;font-weight:450}
+.login input:focus{border-color:#c49a3c;background:#fff;box-shadow:0 0 0 4px rgba(214,173,78,.16),0 5px 15px rgba(20,39,65,.07)}
+.btn{border:0;border-radius:10px;padding:12px 17px;font-weight:850;cursor:pointer;font-size:13px}.gold{background:linear-gradient(135deg,#f6df9a,#d6ad4e 55%,#b98727);color:#17243a}.dark{background:#10243d;color:#eaf1f9}.danger{background:#fff0ef;color:#a43434}.btn:disabled{opacity:.55;cursor:wait}
+.login .btn.gold{width:100%;border-radius:12px;padding:15px 18px;font-size:14px;font-weight:900;box-shadow:0 7px 18px rgba(185,135,39,.22);transition:transform .18s,filter .18s}
+.login .btn.gold:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.status{display:none;margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}.status.show{display:block}.status.error{background:#fff0ef;color:#a43434}.status.ok{background:#e8f6ee;color:#17633f}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar h2{margin:0;font-size:20px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{background:#f1f4f8;color:#42536a}.filter.active{background:#10243d;color:white}
+.idea{border:1px solid #e8edf2;border-radius:14px;padding:17px;margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.game-row{border:1px solid #e8edf2;border-radius:14px;padding:17px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.game-row h3{font-size:15px;margin:0 0 5px;color:#17243a}
+.game-row .game-id{font:11px ui-monospace,SFMono-Regular,Consolas,monospace;color:#8a96a5;overflow-wrap:anywhere;margin-top:5px}
+.game-row .game-actions{display:flex;gap:8px;align-items:center}
+.section-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.section-switch .btn.active{background:#10243d;color:#fff}
+.section-panel.hidden{display:none!important}
+@media(max-width:620px){.game-row{align-items:flex-start;flex-direction:column}.game-row .game-actions{width:100%}.game-row .game-actions .btn{width:100%}}
+.idea h3{font-size:16px;margin:0 0 5px}.meta{font-size:12px;color:#77869a;line-height:1.6}.description{font-size:13px;color:#40516a;margin-top:8px;white-space:pre-wrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:900;margin-left:6px}.pending{background:#fff4d8;color:#94660c}.approved{background:#e5f5ec;color:#187348}.rejected{background:#fff0ef;color:#b43e3e}
+.empty{text-align:center;color:#718096;padding:35px 10px}.hidden{display:none!important}.top-actions{display:flex;justify-content:center;gap:10px;margin:18px 0 25px}.top-actions a{color:#d9e5f4;text-decoration:none;font-size:12px;font-weight:800}
+@media(max-width:620px){body{padding:22px 12px 40px}.idea{grid-template-columns:1fr}.actions{justify-content:flex-start}.toolbar{align-items:flex-start}}
+
+
+/* RANKNIGHT TYPOGRAPHY SYSTEM
+   Premium: Unbounded | Dynamic: Source Code Pro | Regular: Instrument Sans */
+:root{
+  --font-premium:"Unbounded",sans-serif;
+  --font-dynamic:"Source Code Pro",monospace;
+  --font-regular:"Instrument Sans",sans-serif;
+}
+html,body{font-family:var(--font-regular)!important}
+button,.btn,a,input,textarea,select{font-family:var(--font-regular)}
+h1,h2,h3,h4,h5,h6,
+.page-title,.section-title,.stats-heading,.games-heading,
+.method-heading,.monthly-heading,.hero-title,.section-heading{
+  font-family:var(--font-premium)!important;
+}
+input,textarea,select,
+#playerNickname,#currentItem,
+.metric-value,.item-name,.item-value,.monthly-name,.monthly-result,
+.rank-badge,.summary-row,.player-name,.player-nickname,.room-code,
+.score-value,.rank-value,.dynamic-value,.game-word{
+  font-family:var(--font-dynamic)!important;
+  font-size:1.04em;
+}
+/* Premium type is reserved for the primary gold actions. */
+.start-game,.btn.gold,.btn:not(.secondary):not(.dark):not(.red),
+.link-btn.primary,.submit,.gold-button,.primary-gold{
+  font-family:var(--font-premium)!important;
+  font-weight:700;
+}
+
+#email,#password,.idea-title,.idea-description,.idea-meta{font-family:var(--font-dynamic)!important}
+
+</style>  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+</head>
+<body><main class="shell">
+<header><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTIxMSIgem9vbUFuZFBhbj0ibWFnbmlmeSIgdmlld0JveD0iMCAwIDkwOC4yNSAyNTYuNDk5OTkyIiBoZWlnaHQ9IjM0MiIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCIgdmVyc2lvbj0iMS4wIj48ZGVmcz48Zy8+PGNsaXBQYXRoIGlkPSI3ZjBlNmMzYjgyIj48cGF0aCBkPSJNIDUzLjc2NTYyNSA4Ny44MDA3ODEgTCAyNDAuOTI1NzgxIDg3LjgwMDc4MSBMIDI0MC45MjU3ODEgMTI4LjczODI4MSBMIDUzLjc2NTYyNSAxMjguNzM4MjgxIFogTSA1My43NjU2MjUgODcuODAwNzgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjczN2E2NjhhYmUiPjxwYXRoIGQ9Ik0gMC43NjU2MjUgMC44MDA3ODEgTCAxODcuOTI1NzgxIDAuODAwNzgxIEwgMTg3LjkyNTc4MSA0MS43MzgyODEgTCAwLjc2NTYyNSA0MS43MzgyODEgWiBNIDAuNzY1NjI1IDAuODAwNzgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImI1ZjZlNzg1ZWIiPjxyZWN0IHg9IjAiIHdpZHRoPSIxODgiIHk9IjAiIGhlaWdodD0iNDIiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iMDVkNjhmZGU5MiI+PHBhdGggZD0iTSAzNDkuMzk4NDM4IDg3LjgwMDc4MSBMIDU1NC44MTY0MDYgODcuODAwNzgxIEwgNTU0LjgxNjQwNiAxMjguNzM4MjgxIEwgMzQ5LjM5ODQzOCAxMjguNzM4MjgxIFogTSAzNDkuMzk4NDM4IDg3LjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI0NDYyYjY1MGRkIj48cGF0aCBkPSJNIDAuMzk4NDM4IDAuODAwNzgxIEwgMjA1LjgxNjQwNiAwLjgwMDc4MSBMIDIwNS44MTY0MDYgNDEuNzM4MjgxIEwgMC4zOTg0MzggNDEuNzM4MjgxIFogTSAwLjM5ODQzOCAwLjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJkM2M2YjE1ZDU5Ij48cmVjdCB4PSIwIiB3aWR0aD0iMjA2IiB5PSIwIiBoZWlnaHQ9IjQyIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImRjMmIwMWY4Y2IiPjxwYXRoIGQ9Ik0gMjQwLjkyNTc4MSA4Ny44MDA3ODEgTCAzNDkuMzk4NDM4IDg3LjgwMDc4MSBMIDM0OS4zOTg0MzggMTI4LjczODI4MSBMIDI0MC45MjU3ODEgMTI4LjczODI4MSBaIE0gMjQwLjkyNTc4MSA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iYjhhOWFhNGJiNiI+PHBhdGggZD0iTSAwLjkyNTc4MSAwLjgwMDc4MSBMIDEwOS4zOTg0MzggMC44MDA3ODEgTCAxMDkuMzk4NDM4IDQxLjczODI4MSBMIDAuOTI1NzgxIDQxLjczODI4MSBaIE0gMC45MjU3ODEgMC44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iNmJiODAwZjY2OCI+PHJlY3QgeD0iMCIgd2lkdGg9IjExMCIgeT0iMCIgaGVpZ2h0PSI0MiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjYjY3OTllNWRmIj48cGF0aCBkPSJNIDU1NC44MTY0MDYgODcuODAwNzgxIEwgNjk5LjA2MjUgODcuODAwNzgxIEwgNjk5LjA2MjUgMTI4LjczODI4MSBMIDU1NC44MTY0MDYgMTI4LjczODI4MSBaIE0gNTU0LjgxNjQwNiA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOWJiOTU4Y2UwNyI+PHBhdGggZD0iTSAwLjgxNjQwNiAwLjgwMDc4MSBMIDE0NS4wNjI1IDAuODAwNzgxIEwgMTQ1LjA2MjUgNDEuNzM4MjgxIEwgMC44MTY0MDYgNDEuNzM4MjgxIFogTSAwLjgxNjQwNiAwLjgwMDc4MSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI5NjZhZjRiZWQyIj48cmVjdCB4PSIwIiB3aWR0aD0iMTQ2IiB5PSIwIiBoZWlnaHQ9IjQyIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjkwZmVhYzlkYzQiPjxwYXRoIGQ9Ik0gNjk5LjA2MjUgODcuODAwNzgxIEwgODc2LjA4OTg0NCA4Ny44MDA3ODEgTCA4NzYuMDg5ODQ0IDEyOC43MzgyODEgTCA2OTkuMDYyNSAxMjguNzM4MjgxIFogTSA2OTkuMDYyNSA4Ny44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOGRjMDMzMzgyNiI+PHBhdGggZD0iTSAwLjA2MjUgMC44MDA3ODEgTCAxNzcuMDg5ODQ0IDAuODAwNzgxIEwgMTc3LjA4OTg0NCA0MS43MzgyODEgTCAwLjA2MjUgNDEuNzM4MjgxIFogTSAwLjA2MjUgMC44MDA3ODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iZmMxMDIwNDVmMCI+PHJlY3QgeD0iMCIgd2lkdGg9IjE3OCIgeT0iMCIgaGVpZ2h0PSI0MiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI5NjBhMzI5OTg2Ij48cGF0aCBkPSJNIDcwNy42NTIzNDQgMTEyLjM3MTA5NCBMIDc1OC4yNDIxODggMTEyLjM3MTA5NCBMIDc1OC4yNDIxODggMTMyLjM0Mzc1IEwgNzA3LjY1MjM0NCAxMzIuMzQzNzUgWiBNIDcwNy42NTIzNDQgMTEyLjM3MTA5NCAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSIxYzA1YWY0MmY3Ij48cGF0aCBkPSJNIDAuNjUyMzQ0IDAuMzcxMDk0IEwgNTEuMjQyMTg4IDAuMzcxMDk0IEwgNTEuMjQyMTg4IDIwLjM0Mzc1IEwgMC42NTIzNDQgMjAuMzQzNzUgWiBNIDAuNjUyMzQ0IDAuMzcxMDk0ICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjI2YjhmNGFiYWUiPjxyZWN0IHg9IjAiIHdpZHRoPSI1MiIgeT0iMCIgaGVpZ2h0PSIyMSIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSI1YTU3OWFmNGM3Ij48cGF0aCBkPSJNIDE1My4xNzU3ODEgMTI4LjczODI4MSBMIDIwMy43NjU2MjUgMTI4LjczODI4MSBMIDIwMy43NjU2MjUgMTM1Ljk0OTIxOSBMIDE1My4xNzU3ODEgMTM1Ljk0OTIxOSBaIE0gMTUzLjE3NTc4MSAxMjguNzM4MjgxICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImM2ODczZDlmNGMiPjxwYXRoIGQ9Ik0gMC4xNzU3ODEgMC43MzgyODEgTCA1MC43NjU2MjUgMC43MzgyODEgTCA1MC43NjU2MjUgNy45NDkyMTkgTCAwLjE3NTc4MSA3Ljk0OTIxOSBaIE0gMC4xNzU3ODEgMC43MzgyODEgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iOTA4NWJiNGQ5ZCI+PHJlY3QgeD0iMCIgd2lkdGg9IjUxIiB5PSIwIiBoZWlnaHQ9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz48ZyBjbGlwLXBhdGg9InVybCgjN2YwZTZjM2I4MikiPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEsIDAsIDAsIDEsIDUzLCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNiNWY2ZTc4NWViKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzczN2E2NjhhYmUpIj48cGF0aCBmaWxsPSIjZmY0OTdhIiBkPSJNIDAuNzY1NjI1IDAuODAwNzgxIEwgMTg3Ljg2MzI4MSAwLjgwMDc4MSBMIDE4Ny44NjMyODEgNDEuNzM4MjgxIEwgMC43NjU2MjUgNDEuNzM4MjgxIFogTSAwLjc2NTYyNSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCMwNWQ2OGZkZTkyKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMzQ5LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNkM2M2YjE1ZDU5KSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzQ0NjJiNjUwZGQpIj48cGF0aCBmaWxsPSIjZmY5ODVlIiBkPSJNIDAuMzk4NDM4IDAuODAwNzgxIEwgMjA1Ljg4NjcxOSAwLjgwMDc4MSBMIDIwNS44ODY3MTkgNDEuNzM4MjgxIEwgMC4zOTg0MzggNDEuNzM4MjgxIFogTSAwLjM5ODQzOCAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNkYzJiMDFmOGNiKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMjQwLCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCM2YmI4MDBmNjY4KSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2I4YTlhYTRiYjYpIj48cGF0aCBmaWxsPSIjMTNlNmVkIiBkPSJNIDAuOTI1NzgxIDAuODAwNzgxIEwgMTA5LjM0NzY1NiAwLjgwMDc4MSBMIDEwOS4zNDc2NTYgNDEuNzM4MjgxIEwgMC45MjU3ODEgNDEuNzM4MjgxIFogTSAwLjkyNTc4MSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNjYjY3OTllNWRmKSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgNTU0LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCM5NjZhZjRiZWQyKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzliYjk1OGNlMDcpIj48cGF0aCBmaWxsPSIjODNmZmExIiBkPSJNIDAuODE2NDA2IDAuODAwNzgxIEwgMTQ1LjA1ODU5NCAwLjgwMDc4MSBMIDE0NS4wNTg1OTQgNDEuNzM4MjgxIEwgMC44MTY0MDYgNDEuNzM4MjgxIFogTSAwLjgxNjQwNiAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCM5MGZlYWM5ZGM0KSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgNjk5LCA4NykiPjxnIGNsaXAtcGF0aD0idXJsKCNmYzEwMjA0NWYwKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzhkYzAzMzM4MjYpIj48cGF0aCBmaWxsPSIjYWRhNWVlIiBkPSJNIDAuMDYyNSAwLjgwMDc4MSBMIDE3Ny4wODU5MzggMC44MDA3ODEgTCAxNzcuMDg1OTM4IDQxLjczODI4MSBMIDAuMDYyNSA0MS43MzgyODEgWiBNIDAuMDYyNSAwLjgwMDc4MSAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjcuMTk5NDE4LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSAxMDUuNjA5Mzc1IC02OS4yOTY4NzUgQyAxMDUuNjA5Mzc1IC02My4xOTE0MDYgMTAzLjk2MDkzOCAtNTcuNjcxODc1IDEwMC42NzE4NzUgLTUyLjczNDM3NSBDIDk3LjM3ODkwNiAtNDcuNzk2ODc1IDkyLjU4MjAzMSAtNDQuMTY0MDYyIDg2LjI4MTI1IC00MS44NDM3NSBMIDEwOC41MTU2MjUgMCBMIDcyLjQ4NDM3NSAwIEwgNTQuNzY1NjI1IC0zNi40Njg3NSBMIDQyLjg1OTM3NSAtMzYuNDY4NzUgTCA0Mi44NTkzNzUgMCBMIDEwLjc1IDAgTCAxMC43NSAtOTkuOTM3NSBMIDcxLjkwNjI1IC05OS45Mzc1IEMgNzkuMDcwMzEyIC05OS45Mzc1IDg1LjE5NTMxMiAtOTguNTU0Njg4IDkwLjI4MTI1IC05NS43OTY4NzUgQyA5NS4zNjMyODEgLTkzLjAzNTE1NiA5OS4xODc1IC04OS4zMDQ2ODggMTAxLjc1IC04NC42MDkzNzUgQyAxMDQuMzIwMzEyIC03OS45MjE4NzUgMTA1LjYwOTM3NSAtNzQuODE2NDA2IDEwNS42MDkzNzUgLTY5LjI5Njg3NSBaIE0gNzIuOTIxODc1IC02Ny45ODQzNzUgQyA3Mi45MjE4NzUgLTcwLjU5NzY1NiA3Mi4wNDY4NzUgLTcyLjc3MzQzOCA3MC4yOTY4NzUgLTc0LjUxNTYyNSBDIDY4LjU1NDY4OCAtNzYuMjY1NjI1IDY2LjQyOTY4OCAtNzcuMTQwNjI1IDYzLjkyMTg3NSAtNzcuMTQwNjI1IEwgNDIuODU5Mzc1IC03Ny4xNDA2MjUgTCA0Mi44NTkzNzUgLTU4LjY4NzUgTCA2My45MjE4NzUgLTU4LjY4NzUgQyA2Ni40Mjk2ODggLTU4LjY4NzUgNjguNTU0Njg4IC01OS41ODIwMzEgNzAuMjk2ODc1IC02MS4zNzUgQyA3Mi4wNDY4NzUgLTYzLjE2NDA2MiA3Mi45MjE4NzUgLTY1LjM2NzE4OCA3Mi45MjE4NzUgLTY3Ljk4NDM3NSBaIE0gNzIuOTIxODc1IC02Ny45ODQzNzUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjIuNzgxNDQxLCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3Ny43MTg3NSAwIEwgNzMuNSAtMTQuMDkzNzUgTCAzOC41IC0xNC4wOTM3NSBMIDM0LjI4MTI1IDAgTCAxLjQ1MzEyNSAwIEwgMzcuOTIxODc1IC05OS45Mzc1IEwgNzUuMjUgLTk5LjkzNzUgTCAxMTEuNzAzMTI1IDAgWiBNIDQ1LjE3MTg3NSAtMzYuNDY4NzUgTCA2Ni44MjgxMjUgLTM2LjQ2ODc1IEwgNTYuMzU5Mzc1IC03Mi4wNDY4NzUgTCA1NS43ODEyNSAtNzIuMDQ2ODc1IFogTSA0NS4xNzE4NzUgLTM2LjQ2ODc1ICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE4LjM2MzQ2MywgMTY1Ljk3OTA3OCkiPjxnPjxwYXRoIGQ9Ik0gODIuMjE4NzUgMCBMIDQwLjIzNDM3NSAtNDguNTE1NjI1IEwgNDAuMjM0Mzc1IDAgTCAxMC43NSAwIEwgMTAuNzUgLTk5LjkzNzUgTCAzOC43ODEyNSAtOTkuOTM3NSBMIDgwLjc2NTYyNSAtNTAuNzAzMTI1IEwgODAuNzY1NjI1IC05OS45Mzc1IEwgMTEwLjI1IC05OS45Mzc1IEwgMTEwLjI1IDAgWiBNIDgyLjIxODc1IDAgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMjEuOTM0OTg0LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3OC40Mzc1IC05OS45Mzc1IEwgMTE4LjI1IC05OS45Mzc1IEwgODIuMzU5Mzc1IC01OC44MjgxMjUgTCAxMTguOTY4NzUgMCBMIDgxLjA2MjUgMCBMIDYwLjI4MTI1IC0zNi42MDkzNzUgTCA0Mi44NTkzNzUgLTIyLjM3NSBMIDQyLjg1OTM3NSAwIEwgMTAuNzUgMCBMIDEwLjc1IC05OS45Mzc1IEwgNDIuODU5Mzc1IC05OS45Mzc1IEwgNDIuODU5Mzc1IC01Ny4yMzQzNzUgWiBNIDc4LjQzNzUgLTk5LjkzNzUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MjUuNTA2NTA1LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA4Mi4yMTg3NSAwIEwgNDAuMjM0Mzc1IC00OC41MTU2MjUgTCA0MC4yMzQzNzUgMCBMIDEwLjc1IDAgTCAxMC43NSAtOTkuOTM3NSBMIDM4Ljc4MTI1IC05OS45Mzc1IEwgODAuNzY1NjI1IC01MC43MDMxMjUgTCA4MC43NjU2MjUgLTk5LjkzNzUgTCAxMTAuMjUgLTk5LjkzNzUgTCAxMTAuMjUgMCBaIE0gODIuMjE4NzUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyOS4wNzgwMjYsIDE2NS45NzkwNzgpIj48Zz48cGF0aCBkPSJNIDEyLjIwMzEyNSAwIEwgMTIuMjAzMTI1IC05OS45Mzc1IEwgNDQuMzEyNSAtOTkuOTM3NSBMIDQ0LjMxMjUgMCBaIE0gMTIuMjAzMTI1IDAgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NjguMTUyNDU5LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA2MS4wMTU2MjUgLTEwMS42ODc1IEMgNzAuNTk3NjU2IC0xMDEuNjg3NSA3OS4yMTA5MzggLTEwMC4yMzQzNzUgODYuODU5Mzc1IC05Ny4zMjgxMjUgQyA5NC41MTU2MjUgLTk0LjQyMTg3NSAxMDAuNTkzNzUgLTkwLjEzMjgxMiAxMDUuMDkzNzUgLTg0LjQ2ODc1IEMgMTA5LjYwMTU2MiAtNzguODAwNzgxIDExMS44NTkzNzUgLTcxLjg5ODQzOCAxMTEuODU5Mzc1IC02My43NjU2MjUgTCA4MS4yMDMxMjUgLTYzLjc2NTYyNSBDIDgxLjIwMzEyNSAtNjcuOTI5Njg4IDc5LjM1OTM3NSAtNzEuMjk2ODc1IDc1LjY3MTg3NSAtNzMuODU5Mzc1IEMgNzEuOTkyMTg4IC03Ni40Mjk2ODggNjcuNTM5MDYyIC03Ny43MTg3NSA2Mi4zMTI1IC03Ny43MTg3NSBDIDU0Ljc1NzgxMiAtNzcuNzE4NzUgNDkuMDQ2ODc1IC03NS43MDcwMzEgNDUuMTcxODc1IC03MS42ODc1IEMgNDEuMjk2ODc1IC02Ny42NjQwNjIgMzkuMzU5Mzc1IC02MS45NzY1NjIgMzkuMzU5Mzc1IC01NC42MjUgTCAzOS4zNTkzNzUgLTQ1LjMyODEyNSBDIDM5LjM1OTM3NSAtMzcuOTYwOTM4IDQxLjI5Njg3NSAtMzIuMjY5NTMxIDQ1LjE3MTg3NSAtMjguMjUgQyA0OS4wNDY4NzUgLTI0LjIyNjU2MiA1NC43NTc4MTIgLTIyLjIxODc1IDYyLjMxMjUgLTIyLjIxODc1IEMgNjcuNTM5MDYyIC0yMi4yMTg3NSA3MS45OTIxODggLTIzLjQ1MzEyNSA3NS42NzE4NzUgLTI1LjkyMTg3NSBDIDc5LjM1OTM3NSAtMjguMzk4NDM4IDgxLjIwMzEyNSAtMzEuNTcwMzEyIDgxLjIwMzEyNSAtMzUuNDM3NSBMIDU4LjU0Njg3NSAtMzUuNDM3NSBMIDU4LjU0Njg3NSAtNTUuNzgxMjUgTCAxMTEuODU5Mzc1IC01NS43ODEyNSBMIDExMS44NTkzNzUgMCBMIDk1LjI5Njg3NSAwIEwgOTIuMDkzNzUgLTkuODc1IEMgODIuOTg4MjgxIC0yLjEyNSA3MS4wNzgxMjUgMS43NSA1Ni4zNTkzNzUgMS43NSBDIDM5Ljc5Njg3NSAxLjc1IDI3LjM0NzY1NiAtMi41ODIwMzEgMTkuMDE1NjI1IC0xMS4yNSBDIDEwLjY5MTQwNiAtMTkuOTI1NzgxIDYuNTMxMjUgLTMyLjgzMjAzMSA2LjUzMTI1IC00OS45Njg3NSBDIDYuNTMxMjUgLTY2LjkxNDA2MiAxMS4yNSAtNzkuNzY5NTMxIDIwLjY4NzUgLTg4LjUzMTI1IEMgMzAuMTMyODEyIC05Ny4zMDA3ODEgNDMuNTc4MTI1IC0xMDEuNjg3NSA2MS4wMTU2MjUgLTEwMS42ODc1IFogTSA2MS4wMTU2MjUgLTEwMS42ODc1ICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjcxLjcyMzk4LCAxNjUuOTc5MDc4KSI+PGc+PHBhdGggZD0iTSA3OC4xNTYyNSAwIEwgNzguMTU2MjUgLTM3LjkyMTg3NSBMIDQyLjg1OTM3NSAtMzcuOTIxODc1IEwgNDIuODU5Mzc1IDAgTCAxMC43NSAwIEwgMTAuNzUgLTk5LjkzNzUgTCA0Mi44NTkzNzUgLTk5LjkzNzUgTCA0Mi44NTkzNzUgLTYzLjQ4NDM3NSBMIDc4LjE1NjI1IC02My40ODQzNzUgTCA3OC4xNTYyNSAtOTkuOTM3NSBMIDExMC4yNSAtOTkuOTM3NSBMIDExMC4yNSAwIFogTSA3OC4xNTYyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzc1LjI5NTUwMiwgMTY1Ljk3OTA3OCkiPjxnPjxwYXRoIGQ9Ik0gNjguMjgxMjUgLTc0LjM3NSBMIDY4LjI4MTI1IDAgTCAzNi4xNzE4NzUgMCBMIDM2LjE3MTg3NSAtNzQuMzc1IEwgMy4zNDM3NSAtNzQuMzc1IEwgMy4zNDM3NSAtOTkuOTM3NSBMIDEwMC45NTMxMjUgLTk5LjkzNzUgTCAxMDAuOTUzMTI1IC03NC4zNzUgWiBNIDY4LjI4MTI1IC03NC4zNzUgIi8+PC9nPjwvZz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoIzk2MGEzMjk5ODYpIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCA3MDcsIDExMikiPjxnIGNsaXAtcGF0aD0idXJsKCMyNmI4ZjRhYmFlKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzFjMDVhZjQyZjcpIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNIDAuNjUyMzQ0IDAuMzcxMDk0IEwgNTEuMjA3MDMxIDAuMzcxMDk0IEwgNTEuMjA3MDMxIDIwLjM0Mzc1IEwgMC42NTIzNDQgMjAuMzQzNzUgWiBNIDAuNjUyMzQ0IDAuMzcxMDk0ICIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9nPjwvZz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoIzVhNTc5YWY0YzcpIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCAxNTMsIDEyOCkiPjxnIGNsaXAtcGF0aD0idXJsKCM5MDg1YmI0ZDlkKSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2M2ODczZDlmNGMpIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNIDAuMTc1NzgxIDAuNzM4MjgxIEwgNTAuNzYxNzE5IDAuNzM4MjgxIEwgNTAuNzYxNzE5IDcuOTQ5MjE5IEwgMC4xNzU3ODEgNy45NDkyMTkgWiBNIDAuMTc1NzgxIDAuNzM4MjgxICIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L2c+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmOTg1ZSIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNjkuODg5NTAzLCAyMjIuNDIxODA5KSI+PGc+PHBhdGggZD0iTSAyOC4yMzQzNzUgLTQ3LjUgQyAzNi4yODUxNTYgLTQ3LjUgNDIuNTAzOTA2IC00NS40NDE0MDYgNDYuODkwNjI1IC00MS4zMjgxMjUgQyA1MS4yNzM0MzggLTM3LjIxMDkzOCA1My40Njg3NSAtMzEuMjE4NzUgNTMuNDY4NzUgLTIzLjM0Mzc1IEMgNTMuNDY4NzUgLTE1LjQ2ODc1IDUxLjI3MzQzOCAtOS40NzI2NTYgNDYuODkwNjI1IC01LjM1OTM3NSBDIDQyLjUwMzkwNiAtMS4yNDIxODggMzYuMjg1MTU2IDAuODEyNSAyOC4yMzQzNzUgMC44MTI1IEMgMjAuMTc5Njg4IDAuODEyNSAxMy45Njg3NSAtMS4yMzQzNzUgOS41OTM3NSAtNS4zMjgxMjUgQyA1LjIyNjU2MiAtOS40MjE4NzUgMy4wNDY4NzUgLTE1LjQyNTc4MSAzLjA0Njg3NSAtMjMuMzQzNzUgQyAzLjA0Njg3NSAtMzEuMjU3ODEyIDUuMjI2NTYyIC0zNy4yNjU2MjUgOS41OTM3NSAtNDEuMzU5Mzc1IEMgMTMuOTY4NzUgLTQ1LjQ1MzEyNSAyMC4xNzk2ODggLTQ3LjUgMjguMjM0Mzc1IC00Ny41IFogTSAyOC4yMzQzNzUgLTM2LjMxMjUgQyAyNS4wMTU2MjUgLTM2LjMxMjUgMjIuNTY2NDA2IC0zNS4zMzU5MzggMjAuODkwNjI1IC0zMy4zOTA2MjUgQyAxOS4yMjI2NTYgLTMxLjQ0MTQwNiAxOC4zOTA2MjUgLTI4LjgxNjQwNiAxOC4zOTA2MjUgLTI1LjUxNTYyNSBMIDE4LjM5MDYyNSAtMjEuMTcxODc1IEMgMTguMzkwNjI1IC0xNy44NjcxODggMTkuMjIyNjU2IC0xNS4yNDIxODggMjAuODkwNjI1IC0xMy4yOTY4NzUgQyAyMi41NjY0MDYgLTExLjM0NzY1NiAyNS4wMTU2MjUgLTEwLjM3NSAyOC4yMzQzNzUgLTEwLjM3NSBDIDMxLjQ0MTQwNiAtMTAuMzc1IDMzLjg5NDUzMSAtMTEuMzQ3NjU2IDM1LjU5Mzc1IC0xMy4yOTY4NzUgQyAzNy4yODkwNjIgLTE1LjI0MjE4OCAzOC4xNDA2MjUgLTE3Ljg2NzE4OCAzOC4xNDA2MjUgLTIxLjE3MTg3NSBMIDM4LjE0MDYyNSAtMjUuNTE1NjI1IEMgMzguMTQwNjI1IC0yOC44MTY0MDYgMzcuMjg5MDYyIC0zMS40NDE0MDYgMzUuNTkzNzUgLTMzLjM5MDYyNSBDIDMzLjg5NDUzMSAtMzUuMzM1OTM4IDMxLjQ0MTQwNiAtMzYuMzEyNSAyOC4yMzQzNzUgLTM2LjMxMjUgWiBNIDI4LjIzNDM3NSAtMzYuMzEyNSAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0MS44OTA2MTYsIDIyMi40MjE4MDkpIj48Zz48cGF0aCBkPSJNIDM4LjQwNjI1IDAgTCAxOC43OTY4NzUgLTIyLjY3MTg3NSBMIDE4Ljc5Njg3NSAwIEwgNS4wMTU2MjUgMCBMIDUuMDE1NjI1IC00Ni42ODc1IEwgMTguMTI1IC00Ni42ODc1IEwgMzcuNzM0Mzc1IC0yMy42ODc1IEwgMzcuNzM0Mzc1IC00Ni42ODc1IEwgNTEuNSAtNDYuNjg3NSBMIDUxLjUgMCBaIE0gMzguNDA2MjUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMy44OTE3MywgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gNS4wMTU2MjUgLTQ2LjY4NzUgTCAyMC4wMTU2MjUgLTQ2LjY4NzUgTCAyMC4wMTU2MjUgLTExLjkzNzUgTCA0My45Njg3NSAtMTEuOTM3NSBMIDQzLjk2ODc1IDAgTCA1LjAxNTYyNSAwIFogTSA1LjAxNTYyNSAtNDYuNjg3NSAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmY5ODVlIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NC42MjgxMTMsIDIyMi40MjE4MDkpIj48Zz48cGF0aCBkPSJNIDUuNzAzMTI1IDAgTCA1LjcwMzEyNSAtNDYuNjg3NSBMIDIwLjcwMzEyNSAtNDYuNjg3NSBMIDIwLjcwMzEyNSAwIFogTSA1LjcwMzEyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZjk4NWUiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTE2LjQ5OTQwOCwgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gMzguNDA2MjUgMCBMIDE4Ljc5Njg3NSAtMjIuNjcxODc1IEwgMTguNzk2ODc1IDAgTCA1LjAxNTYyNSAwIEwgNS4wMTU2MjUgLTQ2LjY4NzUgTCAxOC4xMjUgLTQ2LjY4NzUgTCAzNy43MzQzNzUgLTIzLjY4NzUgTCAzNy43MzQzNzUgLTQ2LjY4NzUgTCA1MS41IC00Ni42ODc1IEwgNTEuNSAwIFogTSAzOC40MDYyNSAwICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZjk4NWUiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTg4LjUwMDUyMiwgMjIyLjQyMTgwOSkiPjxnPjxwYXRoIGQ9Ik0gNS4wMTU2MjUgLTQ2LjY4NzUgTCA0NS4zOTA2MjUgLTQ2LjY4NzUgTCA0NS4zOTA2MjUgLTM1LjQ4NDM3NSBMIDIwLjAxNTYyNSAtMzUuNDg0Mzc1IEwgMjAuMDE1NjI1IC0yOS4wNDY4NzUgTCA0MS43MzQzNzUgLTI5LjA0Njg3NSBMIDQxLjczNDM3NSAtMTguMzI4MTI1IEwgMjAuMDE1NjI1IC0xOC4zMjgxMjUgTCAyMC4wMTU2MjUgLTExLjIwMzEyNSBMIDQ1Ljg3NSAtMTEuMjAzMTI1IEwgNDUuODc1IDAgTCA1LjAxNTYyNSAwIFogTSA1LjAxNTYyNSAtNDYuNjg3NSAiLz48L2c+PC9nPjwvZz48L3N2Zz4=" alt="Ranknight"><p class="eyebrow">RANKNIGHT ADMIN ZÓNA</p><h1>Správa návrhov</h1><p class="subtitle">Súkromný priestor na kontrolu a schvaľovanie návrhov od komunity.</p></header>
+<div id="loginCard" class="card login"><h2 style="margin:0 0 18px">Prihlásenie správcu</h2>
+<form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required placeholder="Tvoj prihlasovací e-mail"><label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required placeholder="Heslo"><button class="btn gold" id="loginBtn" type="submit" style="width:100%">Prihlásiť sa</button><div id="loginStatus" class="status"></div></form></div>
+<section id="dashboard" class="card hidden">
+<div class="section-switch"><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showGames">História hier</button></div>
+<div id="ideasPanel" class="section-panel">
+<div class="toolbar"><h2>Prijaté návrhy</h2><div class="filters"><button class="btn filter active" data-filter="pending">Čakajúce</button><button class="btn filter" data-filter="approved">Schválené</button><button class="btn filter" data-filter="rejected">Zamietnuté</button><button class="btn filter" data-filter="all">Všetky</button></div></div>
+<div id="ideaList"></div><div id="listStatus" class="status"></div>
+</div>
+<div id="gamesPanel" class="section-panel hidden">
+<div class="toolbar"><h2>História odohraných hier</h2><button class="btn dark" id="refreshGames">Obnoviť</button></div>
+<p class="meta">Prehľad uložených hier. Vymazaním hry sa odstránia aj všetky jej hodnotenia a zmenia sa verejné štatistiky.</p>
+<div id="gamesList"></div><div id="gamesStatus" class="status"></div>
+</div>
+</section>
+<div class="top-actions"><a href="ranknight-online.html">← Späť na úvodnú obrazovku</a><a href="#" id="logout" class="hidden">Odhlásiť sa</a></div>
+</main>
+<script>
+(()=>{
+const URL='https://yxyyjtyjgbamrclyhgyo.supabase.co',KEY='sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT';
+let session=null,allIdeas=[],allGames=[],gameResultCounts={},filter='pending';
+const SESSION_KEY='ranknight_admin_session_v1',IDLE_LIMIT=10*60*1000;
+let lastActivity=0,lastActivityWrite=0,idleTimer=null;
+const $=id=>document.getElementById(id);
+function show(el,msg,type){el.textContent=msg;el.className='status show '+type;}
+function saveSession(){if(!session)return;try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({session,lastActivity}));}catch(e){}}
+function clearSession(){session=null;lastActivity=0;try{sessionStorage.removeItem(SESSION_KEY);}catch(e){}if(idleTimer)clearInterval(idleTimer);idleTimer=null;}
+function touchActivity(){if(!session)return;const now=Date.now();lastActivity=now;if(now-lastActivityWrite>10000){lastActivityWrite=now;saveSession();}}
+function logout(showMessage=false){clearSession();allIdeas=[];allGames=[];gameResultCounts={};$('dashboard').classList.add('hidden');$('loginCard').classList.remove('hidden');$('logout').classList.add('hidden');$('password').value='';$('ideaList').innerHTML='';if(showMessage)show($('loginStatus'),'Prihlásenie vypršalo po 10 minútach nečinnosti. Prihlás sa znova.','error');}
+function startIdleTimer(){if(idleTimer)clearInterval(idleTimer);idleTimer=setInterval(()=>{if(session&&Date.now()-lastActivity>=IDLE_LIMIT)logout(true);},3000);}
+function restoreSession(){try{const saved=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(!saved||!saved.session||!saved.lastActivity)return false;if(Date.now()-saved.lastActivity>=IDLE_LIMIT){sessionStorage.removeItem(SESSION_KEY);return false;}session=saved.session;lastActivity=saved.lastActivity;lastActivityWrite=lastActivity;return true;}catch(e){return false;}}
+async function refreshSessionIfNeeded(){if(!session)return;const expiresAt=Number(session.expires_at||0)*1000;if(expiresAt&&expiresAt>Date.now()+60000)return;if(!session.refresh_token)throw new Error('Prihlásenie vypršalo. Prihlás sa znova.');const r=await fetch(URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.msg||d?.message||'Reláciu sa nepodarilo obnoviť. Prihlás sa znova.');session=d;saveSession();}
+function headers(){return {apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'};}
+async function api(path,opts={}){await refreshSessionIfNeeded();const r=await fetch(URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||data?.msg||'Požiadavka zlyhala ('+r.status+').');touchActivity();return data;}
+async function login(email,password){const r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.msg||d?.message||'Nesprávny e-mail alebo heslo.');session=d;lastActivity=Date.now();lastActivityWrite=lastActivity;saveSession();startIdleTimer();}
+function render(){const rows=filter==='all'?allIdeas:allIdeas.filter(x=>x.status===filter);$('ideaList').innerHTML='';if(!rows.length){$('ideaList').innerHTML='<div class="empty">V tejto kategórii zatiaľ nie sú žiadne návrhy.</div>';return;}
+rows.forEach(x=>{const el=document.createElement('article');el.className='idea';const left=document.createElement('div');const h=document.createElement('h3');h.textContent=x.vec;const pill=document.createElement('span');pill.className='pill '+x.status;pill.textContent=x.status==='pending'?'Čaká na schválenie':x.status==='approved'?'Schválené':'Zamietnuté';h.appendChild(pill);const meta=document.createElement('div');meta.className='meta';meta.textContent=(x.kategoria||'Bez kategórie')+' · '+new Date(x.created_at).toLocaleString('sk-SK');const desc=document.createElement('div');desc.className='description';desc.textContent=x.info||'Bez doplňujúcich informácií';left.append(h,meta,desc);const actions=document.createElement('div');actions.className='actions';if(x.status!=='approved'){const a=document.createElement('button');a.className='btn gold';a.textContent='Schváliť';a.onclick=()=>changeStatus(x.id,'approved');actions.appendChild(a);}if(x.status!=='rejected'){const b=document.createElement('button');b.className='btn danger';b.textContent='Zamietnuť';b.onclick=()=>changeStatus(x.id,'rejected');actions.appendChild(b);}el.append(left,actions);$('ideaList').appendChild(el);});}
+async function load(){$('ideaList').innerHTML='<div class="empty">Načítavam návrhy…</div>';try{allIdeas=await api('/rest/v1/ranknight_ideas?select=id,vec,kategoria,info,status,created_at&order=created_at.desc');render();}catch(e){show($('listStatus'),e.message,'error');}}
+async function changeStatus(id,status){const label=status==='approved'?'schváliť':'zamietnuť';if(!confirm('Naozaj chceš '+label+' tento návrh?'))return;try{await api('/rest/v1/ranknight_ideas?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});await load();}catch(e){show($('listStatus'),e.message,'error');}}
+
+async function loadGames(){
+  $('gamesList').innerHTML='<div class="empty">Načítavam históriu hier…</div>';
+  $('gamesStatus').className='status';
+  try{
+    const [games,results]=await Promise.all([
+      api('/rest/v1/games?select=id,created_at,player_nickname&order=created_at.desc'),
+      api('/rest/v1/game_results?select=game_id')
+    ]);
+    allGames=Array.isArray(games)?games:[];
+    gameResultCounts={};
+    (Array.isArray(results)?results:[]).forEach(row=>{const key=String(row.game_id);gameResultCounts[key]=(gameResultCounts[key]||0)+1;});
+    renderGames();
+  }catch(err){
+    $('gamesList').innerHTML='';
+    show($('gamesStatus'),err.message+' Skontroluj SQL oprávnenia pre históriu hier.','error');
+  }
+}
+function renderGames(){
+  const root=$('gamesList');root.innerHTML='';
+  if(!allGames.length){root.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne odohrané hry.</div>';return;}
+  allGames.forEach(game=>{
+    const row=document.createElement('article');row.className='game-row';
+    const info=document.createElement('div');info.style.minWidth='0';info.style.flex='1';
+    const title=document.createElement('h3');title.textContent=game.player_nickname||'Hra bez prezývky';
+    const meta=document.createElement('div');meta.className='meta';
+    meta.textContent=(game.created_at?new Date(game.created_at).toLocaleString('sk-SK'):'Dátum nie je dostupný')+' · '+(gameResultCounts[String(game.id)]||0)+' hodnotení';
+    const id=document.createElement('div');id.className='game-id';id.textContent='ID: '+game.id;
+    info.append(title,meta,id);
+    const actions=document.createElement('div');actions.className='game-actions';
+    const del=document.createElement('button');del.className='btn danger';del.textContent='Vymazať hru';del.addEventListener('click',()=>deleteGame(game));
+    actions.appendChild(del);row.append(info,actions);root.appendChild(row);
+  });
+}
+async function deleteGame(game){
+  const title=game.player_nickname||'hra bez prezývky';
+  const date=game.created_at?new Date(game.created_at).toLocaleString('sk-SK'):'neznámy dátum';
+  if(!confirm('Naozaj chceš natrvalo vymazať hru „'+title+'“ z '+date+'? Odstránia sa aj všetky jej hodnotenia a zmenia sa verejné štatistiky. Túto akciu nemožno vrátiť späť.'))return;
+  try{
+    const id=encodeURIComponent(game.id);
+    await api('/rest/v1/game_results?game_id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    await api('/rest/v1/games?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    await loadGames();
+    show($('gamesStatus'),'Hra a jej hodnotenia boli vymazané.','ok');
+  }catch(err){show($('gamesStatus'),'Hru sa nepodarilo vymazať: '+err.message,'error');}
+}
+function switchPanel(which){
+  const ideas=which==='ideas';
+  $('ideasPanel').classList.toggle('hidden',!ideas);$('gamesPanel').classList.toggle('hidden',ideas);
+  $('showIdeas').classList.toggle('active',ideas);$('showGames').classList.toggle('active',!ideas);
+  if(!ideas)loadGames();
+}
+$('showIdeas').addEventListener('click',()=>switchPanel('ideas'));
+$('showGames').addEventListener('click',()=>switchPanel('games'));
+$('refreshGames').addEventListener('click',loadGames);
+
+async function enterDashboard(){$('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');startIdleTimer();await load();}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;try{await login($('email').value.trim(),$('password').value);await enterDashboard();}catch(err){show($('loginStatus'),err.message,'error');}finally{btn.disabled=false;}});
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();}));
+$('logout').addEventListener('click',e=>{e.preventDefault();logout(false);});
+['click','keydown','touchstart','scroll'].forEach(evt=>document.addEventListener(evt,touchActivity,{passive:true}));
+if(restoreSession()){enterDashboard().catch(()=>logout(true));}
+})();
+</script></body></html>
