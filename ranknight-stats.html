@@ -178,6 +178,18 @@ input,textarea,select,
 .item-value .score-main{font-size:22px!important;line-height:1!important;font-weight:950!important}
 .item-value .score-decimal{font-size:20px!important;line-height:1!important;font-weight:950!important}
 @media(max-width:430px){.item-value{font-size:22px!important}.item-value .score-main{font-size:22px!important}.item-value .score-decimal{font-size:20px!important}}
+
+/* Doladenie riadkov: obsah vycentrovaný a kompaktnejšie rámčeky. */
+.list{gap:10px!important}
+.item-group{align-items:center!important;padding:9px 10px!important;gap:9px!important}
+.item-group-rows{gap:8px!important;justify-content:center!important}
+.item-detail-row{align-items:center!important;gap:9px!important}
+.item-detail-row+.item-detail-row{padding-top:8px!important}
+.item-title-line{align-items:center!important;column-gap:9px!important;row-gap:2px!important}
+.item-meta{align-items:center!important;margin-top:0!important;line-height:1.25!important}
+.item-row{align-items:center!important;padding:9px 10px!important;gap:9px!important}
+#listDescription strong{font-weight:800;color:#526174}
+@media(max-width:430px){.item-group{padding:8px 9px!important;gap:8px!important}.item-group-rows{gap:7px!important}.item-detail-row{gap:8px!important}.item-detail-row+.item-detail-row{padding-top:7px!important}.item-row{padding:8px 9px!important}}
 </style>
 </head>
 <body>
@@ -277,8 +289,8 @@ input,textarea,select,
   let activeView = 'best-items';
 
   const viewConfig = {
-    'best-items': {title:'Najlepšie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'asc'},
-    'worst-items': {title:'Najhoršie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'desc'},
+    'best-items': {title:'Najlepšie veci', description:'Pri poradí v rebríčku berieme do úvahy <strong>priemernú pozíciu</strong> aj <strong>počet získaných hodnotení</strong>.', type:'item', direction:'asc'},
+    'worst-items': {title:'Najhoršie veci', description:'Pri poradí v rebríčku berieme do úvahy <strong>priemernú pozíciu</strong> aj <strong>počet získaných hodnotení</strong>.', type:'item', direction:'desc'},
     'categories': {title:'Kategórie', description:'Všetky kategórie zoradené od najlepšej po najhoršiu podľa priemernej pozície.', type:'category', direction:'asc'}
   };
 
@@ -388,7 +400,7 @@ input,textarea,select,
     const visible = visiblePlaces.flatMap(place => place.items);
 
     $('listTitle').textContent = config.title;
-    $('listDescription').textContent = config.description;
+    $('listDescription').innerHTML = config.description;
 
     if (!visible.length) {
       $('itemsList').innerHTML = '<div class="empty">Pre tento prehľad zatiaľ nie sú dostupné údaje.</div>';
