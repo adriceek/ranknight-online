@@ -271,8 +271,8 @@ input,textarea,select,
   let activeView = 'best-items';
 
   const viewConfig = {
-    'best-items': {title:'Najlepšie veci', description:'Poradie zohľadňuje priemer aj počet hodnotení. Vpravo je vážené skóre; pri názve pôvodný priemer.', type:'item', direction:'asc'},
-    'worst-items': {title:'Najhoršie veci', description:'Poradie zohľadňuje priemer aj počet hodnotení. Vpravo je vážené skóre; pri názve pôvodný priemer.', type:'item', direction:'desc'},
+    'best-items': {title:'Najlepšie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'asc'},
+    'worst-items': {title:'Najhoršie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'desc'},
     'categories': {title:'Kategórie', description:'Všetky kategórie zoradené od najlepšej po najhoršiu podľa priemernej pozície.', type:'category', direction:'asc'}
   };
 
@@ -420,7 +420,7 @@ input,textarea,select,
         ? '<span aria-label="medailové umiestnenie">★</span>'
         : String(rank);
       const rows = place.items.map(item => {
-        const displayedScore = config.type === 'item' ? item.weighted : item.average;
+        const displayedScore = item.average;
         const rankBadges = config.type === 'item' ? [
           item.top3 > 0 ? `<span class="rank-badge top">TOP3 · ${number(item.top3)}×</span>` : '',
           item.flop3 > 0 ? `<span class="rank-badge flop">FLOP3 · ${number(item.flop3)}×</span>` : ''
@@ -432,7 +432,6 @@ input,textarea,select,
               <div class="item-meta">
                 ${rankBadges}
                 <span>${number(item.count)} ${item.count === 1 ? 'hodnotenie' : 'hodnotení'}</span>
-                ${config.type === 'item' ? `<span>pôvodný priemer ${averageNumber(item.average)}</span>` : ''}
               </div>
             </div>
           </div>
