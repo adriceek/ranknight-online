@@ -96,17 +96,17 @@ footer{text-align:center;color:#7f91a8;font-size:10px;margin-top:24px}
 .stats-list-heading p{margin:0;color:#8a94a2;font-size:10px}
 .list{gap:15px}
 .item-row{grid-template-columns:38px minmax(0,1fr) 64px;gap:12px;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
-.item-group{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:9px 10px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
+.item-group{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:stretch;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
 .item-group>.position{align-self:center;position:sticky;top:12px}
-.item-group-rows{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
-.item-detail-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;min-width:0}
-.item-detail-row+.item-detail-row{padding-top:9px;border-top:1px solid #edf0f4}
+.item-group-rows{display:flex;flex-direction:column;gap:13px;min-width:0}
+.item-detail-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center;min-width:0}
+.item-detail-row+.item-detail-row{padding-top:12px;border-top:1px solid #edf0f4}
 .position{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#f1f3f6;color:#788496;font-size:12px;font-weight:950}
 .position.medal{font-size:20px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.12)}
 .position.medal-gold{background:linear-gradient(145deg,#fff2c7,#e3b94e);color:#9a6b0c}
 .position.medal-silver{background:linear-gradient(145deg,#f5f7fa,#b9c3cf);color:#687586}
 .position.medal-bronze{background:linear-gradient(145deg,#f8dfcc,#c88757);color:#85451f}
-.item-title-line{display:flex;align-items:center;flex-wrap:wrap;column-gap:9px;row-gap:3px;min-width:0}
+.item-title-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:11px;row-gap:3px;min-width:0}
 .item-name{font-size:15px;font-weight:900;color:#1c304a;line-height:1.3}
 .item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:10px;color:#8a94a2;margin-top:0}
 .rank-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.01em;line-height:1.2}
@@ -114,7 +114,7 @@ footer{text-align:center;color:#7f91a8;font-size:10px;margin-top:24px}
 .rank-badge.flop{background:#fff0ef;color:#b43e3e;border:1px solid #f4d0cd}
 .item-value{font-size:17px;font-weight:950;color:#bd902f;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 @media(max-width:720px){.summary-row{grid-template-columns:1fr}.game-metric{min-height:145px}.method-points{grid-template-columns:1fr 1fr}.stats-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.stats-list-heading{align-items:flex-start;flex-direction:column;gap:4px}}
-@media(max-width:430px){.methodology{padding:18px}.method-points{grid-template-columns:1fr}.stats-panel{padding:17px}.stats-tab{padding:10px 6px;font-size:10px}.item-row{grid-template-columns:30px minmax(0,1fr) 54px;gap:8px}.item-group{grid-template-columns:30px minmax(0,1fr);gap:7px;padding:9px 9px}.item-detail-row{grid-template-columns:minmax(0,1fr) 54px;gap:7px}.item-name{font-size:14px}.item-value{font-size:16px}}
+@media(max-width:430px){.methodology{padding:18px}.method-points{grid-template-columns:1fr}.stats-panel{padding:17px}.stats-tab{padding:10px 6px;font-size:10px}.item-row{grid-template-columns:30px minmax(0,1fr) 54px;gap:8px}.item-group{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:11px 10px}.item-detail-row{grid-template-columns:minmax(0,1fr) 54px;gap:8px}.item-name{font-size:14px}.item-value{font-size:16px}}
 
 
 
@@ -173,25 +173,11 @@ input,textarea,select,
 
 .monthly-desc{font-size:12px!important}
 
-
-/* Zarovnanie položiek a zvýraznenie skóre */
-.item-row,.item-detail-row{align-items:center!important}
-.item-title-line{align-items:center!important}
-.item-value{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  white-space:nowrap;
-  font-size:22px!important;
-  line-height:1;
-}
-.item-value .score-main{font-size:22px!important;font-weight:800}
-.item-value .score-decimal{font-size:20px!important;font-weight:700;display:inline-block}
-@media(max-width:430px){
-  .item-value{font-size:21px!important}
-  .item-value .score-main{font-size:21px!important}
-  .item-value .score-decimal{font-size:19px!important}
-}
+/* Skóre: rovnaká spodná línia, odlišná veľkosť písma */
+.item-value{display:inline-flex!important;align-items:baseline!important;justify-content:flex-end;white-space:nowrap;line-height:1!important;font-size:22px!important}
+.item-value .score-main{font-size:22px!important;line-height:1!important;font-weight:950!important}
+.item-value .score-decimal{font-size:20px!important;line-height:1!important;font-weight:950!important}
+@media(max-width:430px){.item-value{font-size:22px!important}.item-value .score-main{font-size:22px!important}.item-value .score-decimal{font-size:20px!important}}
 </style>
 </head>
 <body>
@@ -235,10 +221,6 @@ input,textarea,select,
     </div>
   </section>
 
-  <section class="recent-game" id="recentGame" aria-live="polite">
-    <p id="recentGameText">Načítavam informácie o poslednej hre…</p>
-  </section>
-
   <section class="section stats-panel">
     <div class="stats-heading">
       <div>
@@ -273,8 +255,9 @@ input,textarea,select,
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const number = value => new Intl.NumberFormat('sk-SK', {maximumFractionDigits: 0}).format(value);
-  const averageNumber = value => {
-    const [whole, decimal] = Number(value).toFixed(2).split('.');
+  const averageNumber = value => Number(value).toFixed(2);
+  const scoreMarkup = value => {
+    const [whole, decimal] = averageNumber(value).split('.');
     return `<span class="score-main">${whole}</span><span class="score-decimal">.${decimal}</span>`;
   };
 
@@ -327,29 +310,6 @@ input,textarea,select,
       .sort((a,b) => a.average-b.average || b.count-a.count || a.name.localeCompare(b.name,'sk'));
   }
 
-  function renderRecentGame(games, results) {
-    const completed = (Array.isArray(games) ? games : [])
-      .filter(game => game && game.id && game.created_at)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    const latest = completed.find(game => (Array.isArray(results) ? results : []).some(row =>
-      String(row.game_id) === String(game.id) && Number(row.rank) === 1 && String(row.item_name || '').trim()
-    ));
-    if (!latest) {
-      $('recentGameText').textContent = 'Zatiaľ nie je dostupná žiadna dokončená hra.';
-      return;
-    }
-    const best = results.find(row => String(row.game_id) === String(latest.id) && Number(row.rank) === 1 && String(row.item_name || '').trim());
-    const date = new Date(latest.created_at);
-    const dateParts = new Intl.DateTimeFormat('sk-SK', {
-      timeZone:'Europe/Prague', day:'2-digit', month:'2-digit', year:'numeric'
-    }).formatToParts(date);
-    const datePart = type => dateParts.find(part => part.type === type)?.value || '';
-    const dateText = `${datePart('day')}.${datePart('month')}.${datePart('year')}`;
-    const timeText = new Intl.DateTimeFormat('sk-SK', {
-      timeZone:'Europe/Prague', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
-    }).format(date);
-    $('recentGameText').innerHTML = `Naposledy hral hráč <strong>${esc(latest.player_nickname || 'Neznámy hráč')}</strong> dňa <strong>${esc(dateText)}</strong> o <strong>${esc(timeText)}</strong> a za najlepšiu vec vybral <strong>${esc(best.item_name)}</strong>.`;
-  }
 
   function renderMonthlyWord(results, games) {
     const now = new Date();
@@ -399,7 +359,7 @@ input,textarea,select,
     }
 
     $('monthlyName').textContent = chosen.name;
-    $('monthlyMeta').innerHTML = `${number(chosen.count)} ${chosen.count === 1 ? 'hodnotenie' : 'hodnotení'} · priemerná pozícia ${averageNumber(chosen.average)}`;
+    $('monthlyMeta').textContent = `${number(chosen.count)} ${chosen.count === 1 ? 'hodnotenie' : 'hodnotení'} · priemerná pozícia ${averageNumber(chosen.average)}`;
   }
 
   function renderStats() {
@@ -458,7 +418,7 @@ input,textarea,select,
               </div>
             </div>
           </div>
-          <div class="item-value">${averageNumber(displayedScore)}</div>
+          <div class="item-value">${scoreMarkup(displayedScore)}</div>
         </div>`;
       }).join('');
       return `<div class="item-group">
@@ -488,7 +448,6 @@ input,textarea,select,
       const validResults = Array.isArray(results) ? results : [];
       $('gamesCount').textContent = number(validGames.length);
       $('resultsCount').textContent = number(validResults.length);
-      renderRecentGame(validGames, validResults);
       renderMonthlyWord(validResults, validGames);
       renderItems(validResults);
       $('status').textContent = 'Štatistiky sú aktuálne načítané.';
