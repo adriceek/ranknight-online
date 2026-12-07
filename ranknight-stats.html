@@ -42,8 +42,6 @@ h1{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;f
 .position{font-size:12px;font-weight:900;color:#8994a2;text-align:center}
 .item-name{font-size:13px;font-weight:800;color:#26364b;overflow-wrap:anywhere}
 .item-meta{font-size:10px;color:#8994a2;margin-top:3px}
-.bar-track{height:7px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:7px}
-.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#b98727,#e5c875)}
 .item-value{font-size:12px;font-weight:900;color:#26364b;text-align:right;font-variant-numeric:tabular-nums}
 .methodology{margin-top:16px}
 
@@ -115,8 +113,6 @@ footer{text-align:center;color:#7f91a8;font-size:10px;margin-top:24px}
 .rank-badge.top{background:#e5f5ec;color:#187348;border:1px solid #c8ead7}
 .rank-badge.flop{background:#fff0ef;color:#b43e3e;border:1px solid #f4d0cd}
 .item-value{font-size:17px;font-weight:950;color:#bd902f;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-.bar-track{height:8px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:8px}
-.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#bd902f,#f0d98f);box-shadow:0 1px 5px rgba(185,135,39,.2)}
 @media(max-width:720px){.summary-row{grid-template-columns:1fr}.game-metric{min-height:145px}.method-points{grid-template-columns:1fr 1fr}.stats-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.stats-list-heading{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(max-width:430px){.methodology{padding:18px}.method-points{grid-template-columns:1fr}.stats-panel{padding:17px}.stats-tab{padding:10px 6px;font-size:10px}.item-row{grid-template-columns:30px minmax(0,1fr) 54px;gap:8px}.item-group{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:11px 10px}.item-detail-row{grid-template-columns:minmax(0,1fr) 54px;gap:8px}.item-name{font-size:14px}.item-value{font-size:16px}}
 
@@ -270,11 +266,13 @@ input,textarea,select,
   }
 
   let allResults = [];
+  let globalAverageRank = 8;
+  const PRIOR_STRENGTH = 3;
   let activeView = 'best-items';
 
   const viewConfig = {
-    'best-items': {title:'Najlepšie veci', description:'Položky s najnižšou priemernou pozíciou.', type:'item', direction:'asc'},
-    'worst-items': {title:'Najhoršie veci', description:'Položky s najvyššou priemernou pozíciou.', type:'item', direction:'desc'},
+    'best-items': {title:'Najlepšie veci', description:'Poradie zohľadňuje priemer aj počet hodnotení. Vpravo je vážené skóre; pri názve pôvodný priemer.', type:'item', direction:'asc'},
+    'worst-items': {title:'Najhoršie veci', description:'Poradie zohľadňuje priemer aj počet hodnotení. Vpravo je vážené skóre; pri názve pôvodný priemer.', type:'item', direction:'desc'},
     'categories': {title:'Kategórie', description:'Všetky kategórie zoradené od najlepšej po najhoršiu podľa priemernej pozície.', type:'category', direction:'asc'}
   };
 
@@ -296,7 +294,13 @@ input,textarea,select,
     });
     return [...grouped.values()]
       .filter(entry => entry.count > 0)
-      .map(entry => ({...entry, average:entry.total/entry.count}))
+      .map(entry => {
+        const average = entry.total / entry.count;
+        const weighted = type === 'item'
+          ? (entry.count * average + PRIOR_STRENGTH * globalAverageRank) / (entry.count + PRIOR_STRENGTH)
+          : average;
+        return {...entry, average, weighted};
+      })
       .sort((a,b) => a.average-b.average || b.count-a.count || a.name.localeCompare(b.name,'sk'));
   }
 
@@ -378,15 +382,18 @@ input,textarea,select,
   function renderStats() {
     const config = viewConfig[activeView];
     const sorted = aggregate(allResults, config.type).sort((a,b) => {
-      const byAverage = config.direction === 'asc' ? a.average-b.average : b.average-a.average;
-      return byAverage || b.count-a.count || a.name.localeCompare(b.name,'sk');
+      const scoreA = config.type === 'item' ? a.weighted : a.average;
+      const scoreB = config.type === 'item' ? b.weighted : b.average;
+      const byScore = config.direction === 'asc' ? scoreA-scoreB : scoreB-scoreA;
+      return byScore || b.count-a.count || a.name.localeCompare(b.name,'sk');
     });
-    // Keep equal average positions together in one shared ranking place.
+    // Keep equal ranking scores together in one shared ranking place.
     const groupedPlaces = [];
     sorted.forEach(item => {
       const previous = groupedPlaces[groupedPlaces.length - 1];
-      if (previous && previous.average === item.average) previous.items.push(item);
-      else groupedPlaces.push({average:item.average, items:[item]});
+      const score = config.type === 'item' ? item.weighted : item.average;
+      if (previous && previous.score === score) previous.items.push(item);
+      else groupedPlaces.push({score, items:[item]});
     });
     const visiblePlaces = [];
     let visibleCount = 0;
@@ -405,10 +412,6 @@ input,textarea,select,
       return;
     }
 
-    const values = visible.map(item => item.average);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    let itemIndex = 0;
     $('itemsList').innerHTML = visiblePlaces.map((place, placeIndex) => {
       // Tied items share one place; the next distinct score advances by one place.
       const rank = placeIndex + 1;
@@ -417,11 +420,7 @@ input,textarea,select,
         ? '<span aria-label="medailové umiestnenie">★</span>'
         : String(rank);
       const rows = place.items.map(item => {
-        const index = itemIndex++;
-        const relative = max === min ? 100 : ((item.average-min)/(max-min))*100;
-        const width = config.direction === 'asc'
-          ? Math.max(12, 100-relative*0.72)
-          : Math.max(12, 28+relative*0.72);
+        const displayedScore = config.type === 'item' ? item.weighted : item.average;
         const rankBadges = config.type === 'item' ? [
           item.top3 > 0 ? `<span class="rank-badge top">TOP3 · ${number(item.top3)}×</span>` : '',
           item.flop3 > 0 ? `<span class="rank-badge flop">FLOP3 · ${number(item.flop3)}×</span>` : ''
@@ -433,11 +432,11 @@ input,textarea,select,
               <div class="item-meta">
                 ${rankBadges}
                 <span>${number(item.count)} ${item.count === 1 ? 'hodnotenie' : 'hodnotení'}</span>
+                ${config.type === 'item' ? `<span>pôvodný priemer ${averageNumber(item.average)}</span>` : ''}
               </div>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div>
           </div>
-          <div class="item-value">${averageNumber(item.average)}</div>
+          <div class="item-value">${averageNumber(displayedScore)}</div>
         </div>`;
       }).join('');
       return `<div class="item-group">
@@ -449,6 +448,8 @@ input,textarea,select,
 
   function renderItems(rows) {
     allResults = rows;
+    const validRanks = rows.map(row => Number(row.rank)).filter(rank => Number.isFinite(rank) && rank >= 1 && rank <= 15);
+    globalAverageRank = validRanks.length ? validRanks.reduce((sum, rank) => sum + rank, 0) / validRanks.length : 8;
     renderStats();
   }
 
