@@ -172,6 +172,26 @@ input,textarea,select,
 .section-desc,.method-points,.method-points strong,.method-points span,.metric-note,.metric-subnote,.monthly-desc{font-family:var(--font-regular)!important}
 
 .monthly-desc{font-size:12px!important}
+
+
+/* Zarovnanie položiek a zvýraznenie skóre */
+.item-row,.item-detail-row{align-items:center!important}
+.item-title-line{align-items:center!important}
+.item-value{
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-end;
+  white-space:nowrap;
+  font-size:22px!important;
+  line-height:1;
+}
+.item-value .score-main{font-size:22px;font-weight:800}
+.item-value .score-decimal{font-size:14px;font-weight:700}
+@media(max-width:430px){
+  .item-value{font-size:21px!important}
+  .item-value .score-main{font-size:21px}
+  .item-value .score-decimal{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -253,7 +273,10 @@ input,textarea,select,
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const number = value => new Intl.NumberFormat('sk-SK', {maximumFractionDigits: 0}).format(value);
-  const averageNumber = value => Number(value).toFixed(1);
+  const averageNumber = value => {
+    const [whole, decimal] = Number(value).toFixed(2).split('.');
+    return `<span class="score-main">${whole}</span><span class="score-decimal">.${decimal}</span>`;
+  };
 
   async function getTable(table, select) {
     const url = `${SUPABASE_URL}/rest/v1/${table}?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=${encodeURIComponent(select)}`;
