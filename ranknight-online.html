@@ -34,6 +34,7 @@ body{margin:0;min-height:100vh;background:linear-gradient(135deg,#061426 0%,#0b2
 .player-name-field input:focus{border-color:#d6ad4e;box-shadow:0 0 0 3px rgba(214,173,78,.16)}
 .name-hint{margin:8px 3px 0!important;color:#9eb0c8!important;font-size:11px!important;line-height:1.45!important;text-align:left}
 body.playing .player-name-field{display:none!important}
+body.playing .last-game-interest{display:none!important}
 .start-game{border:0;cursor:pointer;font-family:inherit}.start-game#startGame{display:block;width:min(100%,390px);margin:30px auto 0;padding:20px 30px;border-radius:14px;background:linear-gradient(135deg,#f6df9a 0%,#d6ad4e 48%,#b98727 100%);color:#17243a;font-size:clamp(17px,2.4vw,21px);font-weight:950;letter-spacing:.035em;box-shadow:0 12px 30px rgba(190,145,47,.28),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .18s,filter .18s,box-shadow .18s}.start-game#startGame:hover{transform:translateY(-3px);filter:brightness(1.06);box-shadow:0 16px 34px rgba(190,145,47,.36),inset 0 1px 0 rgba(255,255,255,.6)}.start-game#startGame:active{transform:translateY(0)}
 .game{margin:34px auto 0;padding-top:28px;border-top:1px solid #eaddec;text-align:left}
 .game-top{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:950;letter-spacing:.1em;color:#a52d78}
@@ -349,9 +350,9 @@ input,textarea,select,
 /* Last completed game insight: plain centered text, without a frame */
 .last-game-interest{width:100%;margin:12px auto 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;display:block}
 .last-game-interest[hidden]{display:none}
-.last-game-interest p{max-width:none;width:100%;margin:0;color:#586174;font-size:12px;line-height:1.55;text-align:center}
+.last-game-interest p{max-width:none;width:100%;margin:0;color:#586174;font-size:13px;line-height:1.55;text-align:center}
 .last-game-interest strong{color:#bd902f;font-family:"Source Code Pro",monospace;font-weight:700}
-@media(max-width:520px){.last-game-interest{margin-top:10px;padding:0}.last-game-interest p{font-size:11px}}
+@media(max-width:520px){.last-game-interest{margin-top:10px;padding:0}.last-game-interest p{font-size:12px}}
 
 </style></head>
 <body>
@@ -372,7 +373,7 @@ input,textarea,select,
       <span class="menu-icon">▤</span><span class="menu-copy"><strong>Štatistiky</strong></span>
     </a>
     <a class="menu-link" href="ranknight-ideas.html">
-      <span class="menu-icon">✦</span><span class="menu-copy"><strong>Mám nápad</strong></span>
+      <span class="menu-icon">✦</span><span class="menu-copy"><strong>Navrhnúť vec</strong></span>
     </a>
     <a class="menu-link" href="ranknight-admin.html">
       <span class="menu-icon">⚙</span><span class="menu-copy"><strong>Admin</strong></span>
@@ -623,6 +624,116 @@ $('completionOverlay').hidden=false;
  $('restartGame').addEventListener('click',start);
 })();
 </script>
+
+
+<style id="ranknight-dynamic-navigation-buttons">
+/* Dynamic navigation: large, softly cropped decorative motifs */
+.intro-links .menu-link{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:34px!important;
+  padding:7px 12px!important;
+  border-radius:11px!important;
+  border:1px solid rgba(195,216,242,.18)!important;
+  background:linear-gradient(145deg,#173454 0%,#102945 100%)!important;
+  color:#f7faff!important;
+  text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(5,19,36,.12);
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease!important;
+}
+.intro-links .menu-icon{display:none!important}
+.intro-links .menu-copy,
+.intro-links .menu-copy strong{position:relative;z-index:2}
+.intro-links .menu-copy strong{
+  font-family:var(--font-premium)!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  font-weight:700!important;
+  letter-spacing:-.025em!important;
+  color:#f7faff!important;
+}
+.intro-links .menu-link:not(.disabled):hover{
+  transform:translateY(-2px);
+  border-color:rgba(143,184,231,.55)!important;
+  background:linear-gradient(145deg,#20466e 0%,#173657 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 5px 12px rgba(8,31,57,.2);
+}
+.intro-links .menu-link:not(.disabled):active{transform:translateY(0)}
+/* Decorative artwork is intentionally oversized and cropped by each button. */
+.intro-links .menu-link::after{
+  position:absolute;
+  z-index:1;
+  right:-3px;
+  bottom:-11px;
+  width:47px;
+  height:43px;
+  opacity:0;
+  pointer-events:none;
+  transform:translate(5px,4px) scale(.94);
+  transition:opacity .24s ease,transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.intro-links .menu-link:hover::after,
+.intro-links .menu-link:focus-visible::after{
+  opacity:1;
+  transform:translate(0,0) scale(1);
+}
+/* Statistics: close-up of three chart columns, only a deliberate fragment visible. */
+#statsLink::after{
+  content:"";
+  width:54px;
+  height:48px;
+  right:-4px;
+  bottom:-13px;
+  background:
+    linear-gradient(to top,rgba(132,177,226,.20) 0 100%) 0 100%/10px 31px no-repeat,
+    linear-gradient(to top,rgba(132,177,226,.27) 0 100%) 15px 100%/10px 42px no-repeat,
+    linear-gradient(to top,rgba(132,177,226,.22) 0 100%) 30px 100%/10px 25px no-repeat,
+    linear-gradient(rgba(165,202,241,.22),rgba(165,202,241,.22)) 0 100%/43px 1px no-repeat;
+  border-radius:3px 3px 0 0;
+}
+/* Suggest an item: oversized question mark, cropped at the right edge. */
+.intro-links .menu-link[href="ranknight-ideas.html"]::after{
+  content:"?";
+  right:1px;
+  bottom:-18px;
+  width:43px;
+  height:60px;
+  color:rgba(145,188,232,.23);
+  font-family:var(--font-premium);
+  font-size:58px;
+  line-height:1;
+  font-weight:800;
+  text-align:center;
+  text-shadow:0 0 16px rgba(122,171,222,.10);
+}
+/* Admin: a large, understated key silhouette built from CSS shapes. */
+.intro-links .menu-link[href="ranknight-admin.html"]::after{
+  content:"";
+  right:-6px;
+  bottom:-10px;
+  width:57px;
+  height:45px;
+  background:
+    radial-gradient(circle at 13px 15px,transparent 0 5px,rgba(145,188,232,.25) 5.5px 10px,transparent 10.5px),
+    linear-gradient(rgba(145,188,232,.25),rgba(145,188,232,.25)) 20px 11px/36px 8px no-repeat,
+    linear-gradient(rgba(145,188,232,.25),rgba(145,188,232,.25)) 42px 17px/7px 9px no-repeat,
+    linear-gradient(rgba(145,188,232,.25),rgba(145,188,232,.25)) 32px 17px/7px 7px no-repeat;
+  transform:translate(5px,4px) rotate(-35deg) scale(.94);
+}
+.intro-links .menu-link[href="ranknight-admin.html"]:hover::after,
+.intro-links .menu-link[href="ranknight-admin.html"]:focus-visible::after{
+  transform:translate(0,0) rotate(-35deg) scale(1);
+}
+.intro-links .menu-link.disabled{
+  background:linear-gradient(145deg,#526171 0%,#435264 100%)!important;
+  border-color:rgba(210,222,238,.18)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-links .menu-link,.intro-links .menu-link::after{transition:none!important}
+}
+</style>
+
 </body></html>
 <style>
 /* Fifteen ranking slots plus confirmation in the free bottom-right cell. */
