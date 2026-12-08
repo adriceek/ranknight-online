@@ -93,7 +93,7 @@ footer{text-align:center;color:#7f91a8;font-size:10px;margin-top:24px}
 .stats-tab.active{background:linear-gradient(135deg,#fff4d5,#e8ca7d);color:#4b3915;box-shadow:0 3px 10px rgba(87,66,23,.12)}
 .stats-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f4;padding-bottom:11px;margin-bottom:14px}
 .stats-list-heading h3{margin:0;color:#172b45;font-size:15px}
-.stats-list-heading p{margin:0;color:#8a94a2;font-size:11px!important;line-height:1.4}
+.stats-list-heading p{margin:0;color:#8a94a2;font-size:10px}
 .list{gap:15px}
 .item-row{grid-template-columns:38px minmax(0,1fr) 64px;gap:12px;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
 .item-group{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:stretch;padding:12px 13px;background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);border:1px solid #edf0f4;border-radius:14px;box-shadow:0 4px 13px rgba(20,39,65,.045)}
@@ -172,10 +172,25 @@ input,textarea,select,
 .section-desc,.method-points,.method-points strong,.method-points span,.metric-note,.metric-subnote,.monthly-desc{font-family:var(--font-regular)!important}
 
 .monthly-desc{font-size:12px!important}
+
+/* Skóre: rovnaká spodná línia, odlišná veľkosť písma */
+.item-value{display:inline-flex!important;align-items:baseline!important;justify-content:flex-end;white-space:nowrap;line-height:1!important;font-size:22px!important}
+.item-value .score-main{font-size:22px!important;line-height:1!important;font-weight:950!important}
+.item-value .score-decimal{font-size:20px!important;line-height:1!important;font-weight:950!important}
+@media(max-width:430px){.item-value{font-size:22px!important}.item-value .score-main{font-size:22px!important}.item-value .score-decimal{font-size:20px!important}}
+
+/* Doladenie riadkov: obsah vycentrovaný a kompaktnejšie rámčeky. */
+.list{gap:10px!important}
+.item-group{align-items:center!important;padding:9px 10px!important;gap:9px!important}
+.item-group-rows{gap:8px!important;justify-content:center!important}
+.item-detail-row{align-items:center!important;gap:9px!important}
+.item-detail-row+.item-detail-row{padding-top:8px!important}
+.item-title-line{align-items:center!important;column-gap:9px!important;row-gap:2px!important}
+.item-meta{align-items:center!important;margin-top:0!important;line-height:1.25!important}
+.item-row{align-items:center!important;padding:9px 10px!important;gap:9px!important}
+#listDescription strong{font-weight:800;color:#526174}
+@media(max-width:430px){.item-group{padding:8px 9px!important;gap:8px!important}.item-group-rows{gap:7px!important}.item-detail-row{gap:8px!important}.item-detail-row+.item-detail-row{padding-top:7px!important}.item-row{padding:8px 9px!important}}
 </style>
-<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 </head>
 <body>
 <main class="shell">
@@ -218,10 +233,6 @@ input,textarea,select,
     </div>
   </section>
 
-  <section class="recent-game" id="recentGame" aria-live="polite">
-    <p id="recentGameText">Načítavam informácie o poslednej hre…</p>
-  </section>
-
   <section class="section stats-panel">
     <div class="stats-heading">
       <div>
@@ -256,7 +267,11 @@ input,textarea,select,
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const number = value => new Intl.NumberFormat('sk-SK', {maximumFractionDigits: 0}).format(value);
-  const averageNumber = value => Number(value).toFixed(1);
+  const averageNumber = value => Number(value).toFixed(2);
+  const scoreMarkup = value => {
+    const [whole, decimal] = averageNumber(value).split('.');
+    return `<span class="score-main">${whole}</span><span class="score-decimal">.${decimal}</span>`;
+  };
 
   async function getTable(table, select) {
     const url = `${SUPABASE_URL}/rest/v1/${table}?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=${encodeURIComponent(select)}`;
@@ -274,8 +289,8 @@ input,textarea,select,
   let activeView = 'best-items';
 
   const viewConfig = {
-    'best-items': {title:'Najlepšie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'asc'},
-    'worst-items': {title:'Najhoršie veci', description:'Pri poradí v rebríčku berieme do úvahy priemernú pozíciu aj počet získaných hodnotení.', type:'item', direction:'desc'},
+    'best-items': {title:'Najlepšie veci', description:'Pri poradí v rebríčku berieme do úvahy <strong>priemernú pozíciu</strong> aj <strong>počet získaných hodnotení</strong>.', type:'item', direction:'asc'},
+    'worst-items': {title:'Najhoršie veci', description:'Pri poradí v rebríčku berieme do úvahy <strong>priemernú pozíciu</strong> aj <strong>počet získaných hodnotení</strong>.', type:'item', direction:'desc'},
     'categories': {title:'Kategórie', description:'Všetky kategórie zoradené od najlepšej po najhoršiu podľa priemernej pozície.', type:'category', direction:'asc'}
   };
 
@@ -307,29 +322,6 @@ input,textarea,select,
       .sort((a,b) => a.average-b.average || b.count-a.count || a.name.localeCompare(b.name,'sk'));
   }
 
-  function renderRecentGame(games, results) {
-    const completed = (Array.isArray(games) ? games : [])
-      .filter(game => game && game.id && game.created_at)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    const latest = completed.find(game => (Array.isArray(results) ? results : []).some(row =>
-      String(row.game_id) === String(game.id) && Number(row.rank) === 1 && String(row.item_name || '').trim()
-    ));
-    if (!latest) {
-      $('recentGameText').textContent = 'Zatiaľ nie je dostupná žiadna dokončená hra.';
-      return;
-    }
-    const best = results.find(row => String(row.game_id) === String(latest.id) && Number(row.rank) === 1 && String(row.item_name || '').trim());
-    const date = new Date(latest.created_at);
-    const dateParts = new Intl.DateTimeFormat('sk-SK', {
-      timeZone:'Europe/Prague', day:'2-digit', month:'2-digit', year:'numeric'
-    }).formatToParts(date);
-    const datePart = type => dateParts.find(part => part.type === type)?.value || '';
-    const dateText = `${datePart('day')}.${datePart('month')}.${datePart('year')}`;
-    const timeText = new Intl.DateTimeFormat('sk-SK', {
-      timeZone:'Europe/Prague', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
-    }).format(date);
-    $('recentGameText').innerHTML = `Naposledy hral hráč <strong>${esc(latest.player_nickname || 'Neznámy hráč')}</strong> dňa <strong>${esc(dateText)}</strong> o <strong>${esc(timeText)}</strong> a za najlepšiu vec vybral <strong>${esc(best.item_name)}</strong>.`;
-  }
 
   function renderMonthlyWord(results, games) {
     const now = new Date();
@@ -408,7 +400,7 @@ input,textarea,select,
     const visible = visiblePlaces.flatMap(place => place.items);
 
     $('listTitle').textContent = config.title;
-    $('listDescription').textContent = config.description;
+    $('listDescription').innerHTML = config.description;
 
     if (!visible.length) {
       $('itemsList').innerHTML = '<div class="empty">Pre tento prehľad zatiaľ nie sú dostupné údaje.</div>';
@@ -438,7 +430,7 @@ input,textarea,select,
               </div>
             </div>
           </div>
-          <div class="item-value">${averageNumber(displayedScore)}</div>
+          <div class="item-value">${scoreMarkup(displayedScore)}</div>
         </div>`;
       }).join('');
       return `<div class="item-group">
@@ -468,7 +460,6 @@ input,textarea,select,
       const validResults = Array.isArray(results) ? results : [];
       $('gamesCount').textContent = number(validGames.length);
       $('resultsCount').textContent = number(validResults.length);
-      renderRecentGame(validGames, validResults);
       renderMonthlyWord(validResults, validGames);
       renderItems(validResults);
       $('status').textContent = 'Štatistiky sú aktuálne načítané.';
