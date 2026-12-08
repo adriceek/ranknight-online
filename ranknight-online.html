@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ranknight Online</title>
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap");
 
@@ -345,14 +348,6 @@ input,textarea,select,
 @media(prefers-reduced-motion:reduce){.item-card::after{animation:none;display:none}}
 
 
-
-/* Last completed game insight: plain centered text, without a frame */
-.last-game-interest{width:100%;margin:12px auto 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;display:block}
-.last-game-interest[hidden]{display:none}
-.last-game-interest p{max-width:none;width:100%;margin:0;color:#586174;font-size:12px;line-height:1.55;text-align:center}
-.last-game-interest strong{color:#bd902f;font-family:"Source Code Pro",monospace;font-weight:700}
-@media(max-width:520px){.last-game-interest{margin-top:10px;padding:0}.last-game-interest p{font-size:11px}}
-
 </style></head>
 <body>
 <main class="panel">
@@ -378,9 +373,6 @@ input,textarea,select,
       <span class="menu-icon">⚙</span><span class="menu-copy"><strong>Admin</strong></span>
     </a>
   </nav>
-  <section class="last-game-interest" id="lastGameInterest" aria-live="polite" hidden>
-    <p id="lastGameInterestText">Načítavam poslednú hru…</p>
-  </section>
   <section class="game" id="gameArea" hidden>
     <div class="game-top"><span id="roundLabel">POLOŽKA 1 Z 15</span><div class="info-area" id="infoArea" hidden><button class="info-button" id="showItemInfo" type="button" aria-label="Zobraziť informáciu o položke" title="Informácia">i</button><div class="info-bubble" id="itemInfoBubble" hidden></div></div></div>
     <div class="progress" id="progressBar" role="progressbar" aria-label="Priebeh hry" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span></div>
@@ -441,30 +433,6 @@ input,textarea,select,
    const data=await response.json();
    if(!Array.isArray(data))throw new Error('Supabase vrátil neočakávanú odpoveď namiesto zoznamu položiek.');
    return data.map(x=>({vec:String(x.vec||''),kategoria:String(x.kategoria||''),info:String(x.info||'')})).filter(x=>x.vec.trim());
- }
- function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
- async function loadLastGameInsight(){
-   const box=$('lastGameInterest'),text=$('lastGameInterestText');
-   try{
-     const base=`${SUPABASE_URL}/rest/v1/`;
-     const headers={apikey:SUPABASE_KEY};
-     const [gamesResponse,resultsResponse]=await Promise.all([
-       fetch(`${base}games?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=id,player_nickname,created_at&order=created_at.desc`,{headers}),
-       fetch(`${base}game_results?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=game_id,item_name,rank`,{headers})
-     ]);
-     if(!gamesResponse.ok||!resultsResponse.ok)throw new Error('Nepodarilo sa načítať údaje');
-     const [games,results]=await Promise.all([gamesResponse.json(),resultsResponse.json()]);
-     const latest=(Array.isArray(games)?games:[]).find(game=>game&&game.id&&game.created_at&&(Array.isArray(results)?results:[]).some(row=>String(row.game_id)===String(game.id)&&Number(row.rank)===1&&String(row.item_name||'').trim()));
-     if(!latest){box.hidden=true;return;}
-     const best=results.find(row=>String(row.game_id)===String(latest.id)&&Number(row.rank)===1&&String(row.item_name||'').trim());
-     const date=new Date(latest.created_at);
-     const dateParts=new Intl.DateTimeFormat('sk-SK',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(date);
-     const dateValues=Object.fromEntries(dateParts.filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
-     const dateText=`${dateValues.day}.${dateValues.month}.${dateValues.year}`;
-     const timeText=new Intl.DateTimeFormat('sk-SK',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
-     text.innerHTML=`Naposledy hral hráč <strong>${escapeHtml(latest.player_nickname||'Neznámy hráč')}</strong> dňa <strong>${dateText}</strong> o <strong>${timeText}</strong> a za najlepšiu vec vybral <strong>${escapeHtml(best.item_name)}</strong>.`;
-     box.hidden=false;
-   }catch(error){console.warn('Last game insight unavailable:',error);box.hidden=true;}
  }
  function updateProgress(completed){
    const bar=$('progressBar');
@@ -602,8 +570,7 @@ $('completionOverlay').hidden=false;
  });
  $('playerNickname').value=localStorage.getItem('ranknight_player_nickname')||'';
   $('playerNickname').addEventListener('input',()=>{$('playerNickname').setCustomValidity('')});
-  loadLastGameInsight();
- $('startGame').addEventListener('click',start);
+  $('startGame').addEventListener('click',start);
  const itemCard=document.querySelector('.item-card');
  itemCard.setAttribute('draggable','true');
  itemCard.addEventListener('dragstart',e=>{if(current>=15)return;itemCard.classList.add('dragging');e.dataTransfer.setData('text/plain','ranknight-item');e.dataTransfer.effectAllowed='move'});
