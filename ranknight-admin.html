@@ -45,17 +45,27 @@
 .database-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .database-toolbar input,.database-toolbar select{min-width:190px;flex:1;padding:11px 12px;border:1px solid #d9e0e9;border-radius:10px;background:#fbfcfe;color:#17243a;font:600 13px var(--font-dynamic)}
 .database-table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
-.database-table th{background:#f3f6fa;color:#66758a;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:12px 13px;white-space:nowrap}
-.database-table td{padding:12px 13px;border-top:1px solid #edf0f4;color:#34445a;vertical-align:middle}
+.database-table th{background:#f3f6fa;color:#66758a;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;white-space:nowrap}
+.database-table td{padding:7px 10px;border-top:1px solid #edf0f4;color:#34445a;vertical-align:middle}
 .database-table tbody tr:hover{background:#fbfcfe}
 .database-table td:first-child{font-weight:750;color:#17243a}
-.database-table .btn{padding:8px 11px;font-size:12px;white-space:nowrap}
+.database-table td.rating-count{font:800 13px var(--font-dynamic);color:#b48627}
+.database-table .btn{padding:6px 9px;font-size:12px;white-space:nowrap}
+.database-status-toggle{width:38px;height:22px;padding:0;border:0;border-radius:99px;background:#cbd3de;position:relative;display:inline-block;vertical-align:middle;cursor:pointer;transition:background .18s;box-shadow:inset 0 1px 2px #00000012}
+.database-status-toggle:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:transform .18s}
+.database-status-toggle[aria-checked="true"]{background:#1b8a5a}
+.database-status-toggle[aria-checked="true"]:after{transform:translateX(16px)}
+.database-status-toggle:focus-visible{outline:3px solid rgba(214,173,78,.35);outline-offset:2px}
+.database-status-toggle:disabled{opacity:.55;cursor:wait}
 .db-count{font-size:12px;color:#77869a;margin:0 0 10px}
+.database-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;margin:16px 0 4px}.database-pagination .btn{min-width:38px}.database-pagination .btn:disabled{opacity:.45;cursor:not-allowed}
 .database-item{border:1px solid #e8edf2;border-radius:12px;padding:13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .database-item strong{display:block;color:#17243a;font-size:14px;overflow-wrap:anywhere}
 .database-item small{display:block;color:#77869a;font-size:12px;margin-top:4px}
 .database-form label{display:block;margin:0 0 7px;color:#1b2c43;font-size:13px;font-weight:800}
-.database-form input,.database-form textarea{display:block;width:100%;margin:0 0 13px;padding:12px 13px;border:1px solid #d9e0e9;border-radius:11px;color:#17243a;background:#fbfcfe;font:600 13px var(--font-dynamic);outline:none}
+.database-form input,.database-form textarea,.database-form select{display:block;width:100%;margin:0 0 13px;padding:12px 42px 12px 13px;border:1px solid #d9e0e9;border-radius:11px;color:#17243a;background:linear-gradient(180deg,#fff,#f8fafc);font:600 13px var(--font-dynamic);outline:none;box-shadow:0 3px 10px rgba(20,39,65,.045),inset 0 1px 0 #fff;transition:border-color .16s,box-shadow .16s;cursor:pointer}
+.database-form select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a77b25' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.database-form input:focus,.database-form textarea:focus,.database-form select:focus{border-color:#c49a3c;box-shadow:0 0 0 4px rgba(214,173,78,.16)}
 .database-form textarea{min-height:84px;resize:vertical;line-height:1.5}
 .database-form input:focus,.database-form textarea:focus{border-color:#c49a3c;box-shadow:0 0 0 3px rgba(214,173,78,.14)}
 @media(max-width:760px){.database-wrap{grid-template-columns:1fr}.database-item{grid-template-columns:1fr}.database-item .btn{width:100%}}
@@ -102,21 +112,42 @@ input,textarea,select,
 .rename-category-card{margin:0 0 18px}
 .rename-category-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
 .rename-category-form label{margin-bottom:7px}
-.rename-category-form input{margin-bottom:0}
+.rename-category-form input,.rename-category-form select{height:43px;margin:0;padding:11px 42px 11px 13px;border:1px solid #d9e0e9;border-radius:11px;color:#17243a;background-color:#fbfcfe;font:600 13px var(--font-dynamic);outline:none;box-shadow:0 3px 10px rgba(20,39,65,.045),inset 0 1px 0 #fff;transition:border-color .16s,box-shadow .16s}
+.rename-category-form select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a77b25' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+.rename-category-form input:focus,.rename-category-form select:focus{border-color:#c49a3c;background-color:#fff;box-shadow:0 0 0 4px rgba(214,173,78,.16),0 5px 15px rgba(20,39,65,.07)}
 .rename-category-form .btn{min-height:43px;white-space:nowrap}
 .rename-category-form .status{grid-column:1/-1;margin:0}
 .all-items-card{width:100%}
 .all-items-card .toolbar{margin:0 0 12px}
 .all-items-card h3{margin:0}
 .category-tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap;border:1px solid currentColor}
-.counter-total{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-radius:16px;background:linear-gradient(135deg,#10243d,#1b3c5b);color:#fff;margin-bottom:18px}
-.counter-total span{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#c7d4e4}
-.counter-total strong{font:800 clamp(30px,5vw,44px) var(--font-premium);color:#f0cd78}
-.category-counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.category-counter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border:1px solid #e8edf2;border-radius:13px;background:#fff}
-.category-counter strong{font:700 20px var(--font-dynamic);color:#17243a}
+.counter-total{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#10243d,#1b3c5b);color:#fff;margin-bottom:12px}
+.counter-total span{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#c7d4e4}
+.counter-total strong{font:800 clamp(26px,4vw,36px) var(--font-premium);color:#f0cd78}
+.category-counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.category-counter{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid #e8edf2;border-radius:11px;background:#fff}
+.category-counter strong{font:700 18px var(--font-dynamic);color:#17243a}
 @media(max-width:760px){.rename-category-form{grid-template-columns:1fr}.rename-category-form .status{grid-column:auto}.rename-category-form .btn{width:100%}}
+.idea-code-setting{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin:0 0 18px;padding:16px 18px;border:1px solid #e8edf2;border-radius:14px;background:#fbfcfe}
+.idea-code-setting-copy strong{display:block;color:#17243a;font-size:14px;margin-bottom:5px}
+.idea-code-setting-copy span{display:block;color:#77869a;font-size:12px;line-height:1.5}
+.idea-code-toggle{display:flex;align-items:center;gap:9px;color:#34445a;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.idea-code-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.idea-code-switch{width:42px;height:24px;border-radius:99px;background:#cbd3de;position:relative;transition:background .18s}
+.idea-code-switch:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:transform .18s}
+.idea-code-toggle input:checked+.idea-code-switch{background:#1b8a5a}
+.idea-code-toggle input:checked+.idea-code-switch:after{transform:translateX(18px)}
+.idea-code-toggle input:focus-visible+.idea-code-switch{outline:3px solid rgba(214,173,78,.35);outline-offset:2px}
+.idea-code-setting .status{grid-column:1/-1;margin:0}
+@media(max-width:560px){.idea-code-setting{grid-template-columns:1fr}.idea-code-setting .status{grid-column:auto}}
 
+
+
+.item-category-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.item-category-tag{border:1px solid #d9e0e9;border-radius:999px;padding:8px 12px;background:#f1f3f6;color:#596579;font:700 12px var(--font-regular);cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.item-category-tag:hover{transform:translateY(-1px)}
+.item-category-tag.selected{color:#17243a;border-color:var(--category-color);background:color-mix(in srgb,var(--category-color) 18%,transparent)}
+.item-category-tag:focus-visible{outline:3px solid rgba(214,173,78,.35);outline-offset:2px}
 </style>  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 </head>
@@ -125,9 +156,14 @@ input,textarea,select,
 <div id="loginCard" class="card login"><h2 style="margin:0 0 18px">Prihlásenie správcu</h2>
 <form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required placeholder="Tvoj prihlasovací e-mail"><label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required placeholder="Heslo"><button class="btn gold" id="loginBtn" type="submit" style="width:100%">Prihlásiť sa</button><div id="loginStatus" class="status"></div></form></div>
 <section id="dashboard" class="card hidden">
-<div class="section-switch"><button class="btn filter" id="showCounter">Počítadlo</button><button class="btn filter" id="showDatabase">Databáza</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter active" id="showIdeas">Návrhy</button><button class="btn filter" id="showGames">História hier</button></div>
-<div id="ideasPanel" class="section-panel">
+<div class="section-switch"><button class="btn filter active" id="showDatabase">Databáza</button><button class="btn filter" id="showItems">Pridať vec</button><button class="btn filter" id="showIdeas">Návrhy</button><button class="btn filter" id="showGames">História hier</button></div>
+<div id="ideasPanel" class="section-panel hidden">
 <div class="toolbar"><h2>Prijaté návrhy</h2><div class="filters"><button class="btn filter active" data-filter="pending">Čakajúce</button><button class="btn filter" data-filter="approved">Schválené</button><button class="btn filter" data-filter="rejected">Zamietnuté</button><button class="btn filter" data-filter="all">Všetky</button></div></div>
+<section class="idea-code-setting">
+  <div class="idea-code-setting-copy"><strong>Overovací kód pre Ideas</strong><span>Ak je zapnutý, odosielateľ musí zadať platný kód. Prezývka zostáva povinná vždy.</span></div>
+  <label class="idea-code-toggle" for="ideaCodeRequired"><input id="ideaCodeRequired" type="checkbox" checked><span class="idea-code-switch" aria-hidden="true"></span><span id="ideaCodeState">Zapnutý</span></label>
+  <div id="ideaCodeStatus" class="status"></div>
+</section>
 <div id="ideaList"></div><div id="listStatus" class="status"></div>
 </div>
 <div id="itemsPanel" class="section-panel hidden">
@@ -135,22 +171,25 @@ input,textarea,select,
 <p class="meta" style="margin:0 0 20px">Nová vec sa uloží priamo do databázy Ranknight Online a bude dostupná v ďalších hrách.</p>
 <form id="itemForm" class="item-form">
 <label for="newItemName">Názov veci</label><input id="newItemName" type="text" maxlength="180" required placeholder="Zadaj názov veci">
-<label for="newItemCategory">Kategória</label><input id="newItemCategory" type="text" list="itemCategories" maxlength="100" required placeholder="Vyber alebo napíš kategóriu"><datalist id="itemCategories"></datalist>
+<label>Kategória</label><input id="newItemCategory" type="hidden" required><div id="itemCategoryTags" class="item-category-tags" role="group" aria-label="Výber kategórie"></div><div id="itemCategoryStatus" class="form-note">Vyber jednu kategóriu.</div>
 <label for="newItemInfo">Info</label><textarea id="newItemInfo" maxlength="1000" placeholder="Krátka definícia alebo doplňujúca informácia (nepovinné)"></textarea>
 <button class="btn gold" id="saveItemBtn" type="submit">Uložiť vec</button><div id="itemFormStatus" class="status"></div>
 </form>
 </div>
-<div id="databasePanel" class="section-panel hidden">
+<div id="databasePanel" class="section-panel">
   <div class="toolbar"><h2>Databáza vecí</h2><button class="btn dark" id="refreshDatabase">Obnoviť</button></div>
-  <p class="meta" style="margin:0 0 18px">Uprav názvy, kategórie a informačné texty jednotlivých položiek. Kategóriu môžeš premenovať hromadne pre všetky veci, ktoré ju používajú.</p>
+  <p class="meta" style="margin:0 0 18px">Prehľad počtu všetkých položiek, ich rozdelenia podľa kategórií a správa databázy.</p>
+  <div id="counterTotal" class="counter-total"><span>Všetky veci</span><strong>—</strong></div>
+  <div id="categoryCounters" class="category-counters"><div class="empty">Načítaj databázu.</div></div>
+  <div id="counterStatus" class="status"></div>
+  <section class="database-card all-items-card" style="margin-top:20px"><div class="toolbar"><h3>Všetky položky</h3></div>
+    <div class="database-toolbar"><input id="databaseSearch" type="search" placeholder="Hľadať vec…" aria-label="Hľadať vec"><select id="databaseCategoryFilter" aria-label="Filtrovať podľa kategórie"><option value="">Všetky kategórie</option></select></div>
+    <div id="databaseCount" class="db-count"></div><div id="databaseList" class="database-list"><div class="empty">Načítaj databázu.</div></div><div id="databaseStatus" class="status"></div></section>
   <section class="database-card rename-category-card"><h3>Premenovať kategóriu</h3><form id="renameCategoryForm" class="database-form rename-category-form">
-    <div><label for="oldCategory">Existujúca kategória</label><input id="oldCategory" list="databaseCategories" required placeholder="Vyber kategóriu"><datalist id="databaseCategories"></datalist></div>
+    <div><label for="oldCategory">Existujúca kategória</label><select id="oldCategory" required><option value="">Vyber kategóriu</option></select></div>
     <div><label for="newCategory">Nový názov kategórie</label><input id="newCategory" maxlength="100" required placeholder="Nový názov"></div>
     <button class="btn gold" id="renameCategoryBtn" type="submit">Premenovať kategóriu</button><div id="categoryStatus" class="status"></div>
   </form></section>
-  <section class="database-card all-items-card"><div class="toolbar"><h3>Všetky položky</h3></div>
-    <div class="database-toolbar"><input id="databaseSearch" type="search" placeholder="Hľadať vec…" aria-label="Hľadať vec"><select id="databaseCategoryFilter" aria-label="Filtrovať podľa kategórie"><option value="">Všetky kategórie</option></select></div>
-    <div id="databaseCount" class="db-count"></div><div id="databaseList" class="database-list"><div class="empty">Načítaj databázu.</div></div><div id="databaseStatus" class="status"></div></section>
   <div id="editItemPanel" class="database-card hidden" style="margin-top:20px"><h3>Upraviť položku</h3><form id="editItemForm" class="database-form">
     <input id="editOriginalName" type="hidden"><input id="editOriginalCategory" type="hidden"><input id="editOriginalInfo" type="hidden">
     <label for="editItemName">Názov veci</label><input id="editItemName" maxlength="180" required>
@@ -158,13 +197,6 @@ input,textarea,select,
     <label for="editItemInfo">Info</label><textarea id="editItemInfo" maxlength="1000"></textarea>
     <button class="btn gold" id="saveEditItemBtn" type="submit">Uložiť zmeny</button><button class="btn filter" id="cancelEditItem" type="button">Zrušiť</button><div id="editItemStatus" class="status"></div>
   </form></div>
-</div>
-<div id="counterPanel" class="section-panel hidden">
-  <div class="toolbar"><h2>Počítadlo vecí</h2><button class="btn dark" id="refreshCounter">Obnoviť</button></div>
-  <p class="meta" style="margin:0 0 18px">Prehľad počtu všetkých položiek v databáze a ich rozdelenia podľa kategórií.</p>
-  <div id="counterTotal" class="counter-total"><span>Všetky veci</span><strong>—</strong></div>
-  <div id="categoryCounters" class="category-counters"><div class="empty">Načítaj počítadlo.</div></div>
-  <div id="counterStatus" class="status"></div>
 </div>
 <div id="gamesPanel" class="section-panel hidden">
 <div class="toolbar"><h2>História odohraných hier</h2><button class="btn dark" id="refreshGames">Obnoviť</button></div>
@@ -177,7 +209,8 @@ input,textarea,select,
 <script>
 (()=>{
 const URL='https://yxyyjtyjgbamrclyhgyo.supabase.co',KEY='sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT';
-let session=null,allIdeas=[],allGames=[],allDatabaseItems=[],gameResultCounts={},filter='pending';
+let session=null,allIdeas=[],allGames=[],allDatabaseItems=[],gameResultCounts={},itemRatingCounts={},filter='pending',databasePage=1;
+const DATABASE_PAGE_SIZE=20;
 const SESSION_KEY='ranknight_admin_session_v1',IDLE_LIMIT=10*60*1000;
 let lastActivity=0,lastActivityWrite=0,idleTimer=null;
 const $=id=>document.getElementById(id);
@@ -193,17 +226,44 @@ function headers(){return {apikey:KEY,Authorization:'Bearer '+session.access_tok
 async function api(path,opts={}){await refreshSessionIfNeeded();const r=await fetch(URL+path,{...opts,headers:{...headers(),...(opts.headers||{})}});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||data?.msg||'Požiadavka zlyhala ('+r.status+').');touchActivity();return data;}
 async function login(email,password){const r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.msg||d?.message||'Nesprávny e-mail alebo heslo.');session=d;lastActivity=Date.now();lastActivityWrite=lastActivity;saveSession();startIdleTimer();}
 function render(){const rows=filter==='all'?allIdeas:allIdeas.filter(x=>x.status===filter);$('ideaList').innerHTML='';if(!rows.length){$('ideaList').innerHTML='<div class="empty">V tejto kategórii zatiaľ nie sú žiadne návrhy.</div>';return;}
-rows.forEach(x=>{const el=document.createElement('article');el.className='idea';const left=document.createElement('div');const h=document.createElement('h3');h.textContent=x.vec;const pill=document.createElement('span');pill.className='pill '+x.status;pill.textContent=x.status==='pending'?'Čaká na schválenie':x.status==='approved'?'Schválené':'Zamietnuté';h.appendChild(pill);const meta=document.createElement('div');meta.className='meta';meta.textContent=(x.kategoria||'Bez kategórie')+' · '+new Date(x.created_at).toLocaleString('sk-SK');const desc=document.createElement('div');desc.className='description';desc.textContent=x.info||'Bez doplňujúcich informácií';left.append(h,meta,desc);const actions=document.createElement('div');actions.className='actions';if(x.status!=='approved'){const a=document.createElement('button');a.className='btn gold';a.textContent='Schváliť';a.onclick=()=>changeStatus(x.id,'approved');actions.appendChild(a);}if(x.status!=='rejected'){const b=document.createElement('button');b.className='btn danger';b.textContent='Zamietnuť';b.onclick=()=>changeStatus(x.id,'rejected');actions.appendChild(b);}el.append(left,actions);$('ideaList').appendChild(el);});}
-async function load(){$('ideaList').innerHTML='<div class="empty">Načítavam návrhy…</div>';try{allIdeas=await api('/rest/v1/ranknight_ideas?select=id,vec,kategoria,info,status,created_at&order=created_at.desc');render();}catch(e){show($('listStatus'),e.message,'error');}}
+rows.forEach(x=>{const el=document.createElement('article');el.className='idea';const left=document.createElement('div');const h=document.createElement('h3');h.textContent=x.vec;const pill=document.createElement('span');pill.className='pill '+x.status;pill.textContent=x.status==='pending'?'Čaká na schválenie':x.status==='approved'?'Schválené':'Zamietnuté';h.appendChild(pill);const meta=document.createElement('div');meta.className='meta';meta.textContent=(x.kategoria||'Bez kategórie')+' · Navrhol: '+(x.nickname||'Neznámy')+' · '+new Date(x.created_at).toLocaleString('sk-SK');const desc=document.createElement('div');desc.className='description';desc.textContent=x.info||'Bez doplňujúcich informácií';left.append(h,meta,desc);const actions=document.createElement('div');actions.className='actions';if(x.status!=='approved'){const a=document.createElement('button');a.className='btn gold';a.textContent='Schváliť';a.onclick=()=>changeStatus(x.id,'approved');actions.appendChild(a);}if(x.status!=='rejected'){const b=document.createElement('button');b.className='btn danger';b.textContent='Zamietnuť';b.onclick=()=>changeStatus(x.id,'rejected');actions.appendChild(b);}el.append(left,actions);$('ideaList').appendChild(el);});}
+async function load(){$('ideaList').innerHTML='<div class="empty">Načítavam návrhy…</div>';try{allIdeas=await api('/rest/v1/ranknight_ideas?select=id,vec,kategoria,info,nickname,status,created_at&order=created_at.desc');render();}catch(e){show($('listStatus'),e.message,'error');}}
 async function changeStatus(id,status){const label=status==='approved'?'schváliť':'zamietnuť';if(!confirm('Naozaj chceš '+label+' tento návrh?'))return;try{await api('/rest/v1/ranknight_ideas?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});await load();}catch(e){show($('listStatus'),e.message,'error');}}
 
+async function loadIdeaCodeSetting(){
+ const toggle=$('ideaCodeRequired');toggle.disabled=true;$('ideaCodeStatus').className='status';
+ try{
+  const enabled=await api('/rest/v1/rpc/get_ranknight_idea_code_setting',{method:'POST',body:'{}'});
+  if(typeof enabled!=='boolean')throw new Error('Databáza vrátila neplatné nastavenie.');
+  toggle.checked=enabled;$('ideaCodeState').textContent=enabled?'Zapnutý':'Vypnutý';toggle.disabled=false;
+ }catch(err){show($('ideaCodeStatus'),'Nastavenie sa nepodarilo načítať: '+err.message,'error');}
+}
+$('ideaCodeRequired').addEventListener('change',async()=>{
+ const toggle=$('ideaCodeRequired'),desired=toggle.checked;toggle.disabled=true;
+ try{
+  const result=await api('/rest/v1/rpc/set_ranknight_idea_code_setting',{method:'POST',body:JSON.stringify({p_enabled:desired})});
+  if(result!==true)throw new Error('Databáza nepotvrdila zmenu nastavenia.');
+  $('ideaCodeState').textContent=desired?'Zapnutý':'Vypnutý';show($('ideaCodeStatus'),desired?'Overovací kód je zapnutý.':'Overovací kód je vypnutý.','ok');
+ }catch(err){toggle.checked=!desired;$('ideaCodeState').textContent=toggle.checked?'Zapnutý':'Vypnutý';show($('ideaCodeStatus'),'Nastavenie sa nepodarilo zmeniť: '+err.message,'error');}
+ finally{toggle.disabled=false;}
+});
+
 async function loadItemCategories(){
-  const list=$('itemCategories');
+  const root=$('itemCategoryTags');
   try{
     const rows=await api('/rest/v1/items?select=kategoria&active=eq.true&order=kategoria.asc');
     const categories=[...new Set([...((Array.isArray(rows)?rows:[]).map(x=>String(x.kategoria||'').trim()).filter(Boolean)),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
-    list.innerHTML='';
-    categories.forEach(category=>{const option=document.createElement('option');option.value=category;list.appendChild(option);});
+    root.innerHTML='';$('newItemCategory').value='';
+    categories.forEach(category=>{
+      const button=document.createElement('button');button.type='button';button.className='item-category-tag';button.textContent=category;
+      const color=categoryColors[category]||'#949494';button.style.setProperty('--category-color',color);
+      button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>{
+        $('newItemCategory').value=category;
+        root.querySelectorAll('.item-category-tag').forEach(tag=>{const selected=tag===button;tag.classList.toggle('selected',selected);tag.setAttribute('aria-pressed',selected?'true':'false');});
+      });
+      root.appendChild(button);
+    });
   }catch(err){show($('itemFormStatus'),'Kategórie sa nepodarilo načítať: '+err.message,'error');}
 }
 async function createItem(event){
@@ -212,8 +272,8 @@ async function createItem(event){
   if(!vec||!kategoria){show($('itemFormStatus'),'Vyplň názov veci aj kategóriu.','error');return;}
   const button=$('saveItemBtn');button.disabled=true;$('itemFormStatus').className='status';
   try{
-    await api('/rest/v1/items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vec,kategoria,info,active:true})});
-    $('newItemName').value='';$('newItemInfo').value='';
+    await api('/rest/v1/items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vec,kategoria,info,active:true,origin:'admin'})});
+    $('newItemName').value='';$('newItemInfo').value='';$('newItemCategory').value='';$('itemCategoryTags').querySelectorAll('.item-category-tag').forEach(tag=>{tag.classList.remove('selected');tag.setAttribute('aria-pressed','false');});
     show($('itemFormStatus'),'Vec „'+vec+'“ bola úspešne pridaná do Ranknightu.','ok');
     $('newItemName').focus();
   }catch(err){show($('itemFormStatus'),'Vec sa nepodarilo uložiť: '+err.message,'error');}
@@ -222,27 +282,51 @@ async function createItem(event){
 $('itemForm').addEventListener('submit',createItem);
 
 function postgrestEq(value){return 'eq.'+encodeURIComponent(String(value??''));}
+async function loadItemRatingCounts(){
+  const counts=new Map();let start=0,batchSize=1000;
+  while(true){
+    const rows=await api('/rest/v1/game_results?select=item_name,category&order=item_name.asc',{headers:{Range:start+'-'+(start+batchSize-1)}});
+    const batch=Array.isArray(rows)?rows:[];
+    batch.forEach(row=>{const key=JSON.stringify([String(row.item_name||'').trim().toLocaleLowerCase('sk'),String(row.category||'').trim().toLocaleLowerCase('sk')]);counts.set(key,(counts.get(key)||0)+1);});
+    if(batch.length<batchSize)break;start+=batchSize;
+  }
+  itemRatingCounts=counts;
+}
 async function loadDatabase(){
   const root=$('databaseList');root.innerHTML='<div class="empty">Načítavam databázu…</div>';$('databaseStatus').className='status';
   try{
-    const rows=await api('/rest/v1/items?select=vec,kategoria,info,active&order=kategoria.asc,vec.asc');
+    const rows=await api('/rest/v1/items?select=vec,kategoria,info,active,origin&order=kategoria.asc,vec.asc');
     allDatabaseItems=Array.isArray(rows)?rows:[];
+    try{await loadItemRatingCounts();}catch(ratingErr){itemRatingCounts=new Map();show($('databaseStatus'),'Počty hodnotení sa nepodarilo načítať: '+ratingErr.message,'error');}
     const cats=[...new Set([...allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
-    const dl=$('databaseCategories');dl.innerHTML='';cats.forEach(c=>{const o=document.createElement('option');o.value=c;dl.appendChild(o);});
+    const oldCategory=$('oldCategory'),oldSelected=oldCategory.value;oldCategory.innerHTML='<option value="">Vyber kategóriu</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;oldCategory.appendChild(o);});if(cats.includes(oldSelected))oldCategory.value=oldSelected;
     const filter=$('databaseCategoryFilter'),selected=filter.value;filter.innerHTML='<option value="">Všetky kategórie</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filter.appendChild(o);});if(cats.includes(selected))filter.value=selected;
     renderDatabase();renderCounter();
   }catch(err){root.innerHTML='';show($('databaseStatus'),'Databázu sa nepodarilo načítať: '+err.message,'error');}
 }
-function categoryPalette(category){
-  // Stable, distinct admin-only colors: each known category receives its own palette slot.
-  const palette=[['#e5efff','#244f91'],['#e4f5e9','#216b3b'],['#fff0d9','#8b5710'],['#f0e7ff','#6740a0'],['#ffe5eb','#9b3456'],['#def5f4','#176d69'],['#f4edcf','#756016'],['#e5e9f2','#465574'],['#ffe9d8','#9a4e1b'],['#e7eafa','#4b4fa0'],['#e8f0df','#526d28'],['#f8e4f4','#8a397b']];
-  const names=[...new Set([...allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
-  const index=names.indexOf(String(category||'').trim());
-  return palette[(index>=0?index:0)%palette.length];
-}
+const categoryColors={
+  'Človek a príroda':'#B55449',
+  'Doprava':'#F79D91',
+  'Geografia':'#34C7DE',
+  'Jedlo a pitie':'#759EC9',
+  'Móda':'#F791EB',
+  'Osobnosti':'#AAA77B',
+  'Ostatné':'#949494',
+  'Situácia':'#8EA772',
+  'Spoločnosť':'#DEA134',
+  'Šport':'#32D64B',
+  'Technika a výskum':'#7651A8',
+  'Umenie a kultúra':'#49AAB5',
+  'Veci okolo nás':'#7B7EAA'
+};
+function categoryPalette(category){return [categoryColors[String(category||'').trim()]||'#949494','#17243a'];}
 function makeCategoryTag(category){
   const label=category||'Bez kategórie',colors=categoryPalette(label),tag=document.createElement('span');
-  tag.className='category-tag';tag.textContent=label;tag.style.background=colors[0];tag.style.color=colors[1];return tag;
+  tag.className='category-tag';tag.textContent=label;
+  tag.style.setProperty('--category-color',colors[0]);
+  tag.style.background='color-mix(in srgb, '+colors[0]+' 18%, transparent)';
+  tag.style.borderColor=colors[0];tag.style.color='#17243a';
+  return tag;
 }
 function renderCounter(){
   const total=$('counterTotal');if(!total)return;
@@ -261,20 +345,46 @@ function renderDatabase(){
   const category=$('databaseCategoryFilter')?.value||'';
   const query=($('databaseSearch')?.value||'').trim().toLocaleLowerCase('sk');
   const filtered=allDatabaseItems.filter(item=>(!category||(item.kategoria||'')===category)&&(!query||[item.vec,item.kategoria,item.info].some(v=>String(v||'').toLocaleLowerCase('sk').includes(query))));
-  $('databaseCount').textContent=`Zobrazených ${filtered.length} z ${allDatabaseItems.length} položiek`;
+  const pageCount=Math.max(1,Math.ceil(filtered.length/DATABASE_PAGE_SIZE));
+  databasePage=Math.min(Math.max(1,databasePage),pageCount);
+  const start=(databasePage-1)*DATABASE_PAGE_SIZE;
+  const pageItems=filtered.slice(start,start+DATABASE_PAGE_SIZE);
+  $('databaseCount').textContent=`Zobrazených ${pageItems.length} z ${filtered.length} nájdených položiek · strana ${databasePage} z ${pageCount}`;
   if(!filtered.length){root.innerHTML='<div class="empty">Nenašli sa žiadne položky pre zvolený filter.</div>';return;}
   const table=document.createElement('table');table.className='database-table';
-  table.innerHTML='<thead><tr><th>Vec</th><th>Kategória</th><th>Stav</th><th></th></tr></thead>';
+  table.innerHTML='<thead><tr><th>Vec</th><th>Kategória</th><th>Počet hodnotení</th><th>Pôvod</th><th>Stav</th><th></th></tr></thead>'; 
   const body=document.createElement('tbody');
-  filtered.forEach(item=>{
+  pageItems.forEach(item=>{
     const tr=document.createElement('tr');
     const name=document.createElement('td');name.textContent=item.vec||'Bez názvu';
     const cat=document.createElement('td');cat.appendChild(makeCategoryTag(item.kategoria||'Bez kategórie'));
-    const status=document.createElement('td');status.textContent=item.active?'Aktívna':'Neaktívna';
+    const rated=document.createElement('td');const ratingKey=JSON.stringify([String(item.vec||'').trim().toLocaleLowerCase('sk'),String(item.kategoria||'').trim().toLocaleLowerCase('sk')]);rated.textContent=String(itemRatingCounts.get(ratingKey)||0);rated.className='rating-count';
+    const origin=document.createElement('td');origin.textContent=item.origin==='fan'?'Fanúšik':'Admin';
+    const status=document.createElement('td');const toggle=document.createElement('button');toggle.type='button';toggle.className='database-status-toggle';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',item.active!==false?'true':'false');toggle.setAttribute('aria-label',(item.active!==false?'Deaktivovať ':'Aktivovať ')+(item.vec||'položku'));toggle.title=item.active!==false?'Aktívna – kliknutím deaktivuješ':'Neaktívna – kliknutím aktivuješ';toggle.addEventListener('click',()=>toggleItemActive(item,toggle));status.appendChild(toggle);
     const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='btn filter';edit.textContent='Upraviť';edit.addEventListener('click',()=>openItemEditor(item));action.appendChild(edit);
-    tr.append(name,cat,status,action);body.appendChild(tr);
+    tr.append(name,cat,rated,origin,status,action);body.appendChild(tr);
   });
   table.appendChild(body);root.appendChild(table);
+  if(pageCount>1){
+    const pager=document.createElement('div');pager.className='database-pagination';
+    const prev=document.createElement('button');prev.type='button';prev.className='btn filter';prev.textContent='Predchádzajúca';prev.disabled=databasePage===1;prev.addEventListener('click',()=>{databasePage--;renderDatabase();});pager.appendChild(prev);
+    for(let page=1;page<=pageCount;page++){
+      const button=document.createElement('button');button.type='button';button.className='btn filter'+(page===databasePage?' active':'');button.textContent=String(page);button.setAttribute('aria-label','Strana '+page);button.addEventListener('click',()=>{databasePage=page;renderDatabase();});pager.appendChild(button);
+    }
+    const next=document.createElement('button');next.type='button';next.className='btn filter';next.textContent='Ďalšia';next.disabled=databasePage===pageCount;next.addEventListener('click',()=>{databasePage++;renderDatabase();});pager.appendChild(next);root.appendChild(pager);
+  }
+}
+async function toggleItemActive(item,button){
+  const nextActive=item.active===false;
+  button.disabled=true;
+  try{
+    const filters='?vec='+postgrestEq(item.vec||'')+'&kategoria='+postgrestEq(item.kategoria||'')+'&info='+postgrestEq(item.info||'');
+    await api('/rest/v1/items'+filters,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:nextActive})});
+    await loadDatabase();
+  }catch(err){
+    show($('databaseStatus'),'Stav položky sa nepodarilo zmeniť: '+err.message,'error');
+    button.disabled=false;
+  }
 }
 function openItemEditor(item){
   $('editOriginalName').value=item.vec||'';$('editOriginalCategory').value=item.kategoria||'';$('editOriginalInfo').value=item.info||'';
@@ -310,8 +420,8 @@ $('renameCategoryForm').addEventListener('submit',async e=>{
   finally{btn.disabled=false;}
 });
 $('refreshDatabase').addEventListener('click',loadDatabase);
-$('databaseCategoryFilter').addEventListener('change',renderDatabase);
-$('databaseSearch').addEventListener('input',renderDatabase);
+$('databaseCategoryFilter').addEventListener('change',()=>{databasePage=1;renderDatabase();});
+$('databaseSearch').addEventListener('input',()=>{databasePage=1;renderDatabase();});
 
 async function loadGames(){
   $('gamesList').innerHTML='<div class="empty">Načítavam históriu hier…</div>';
@@ -359,23 +469,22 @@ async function deleteGame(game){
   }catch(err){show($('gamesStatus'),'Hru sa nepodarilo vymazať: '+err.message,'error');}
 }
 function switchPanel(which){
-  ['ideas','items','database','games','counter'].forEach(name=>{
+  ['ideas','items','database','games'].forEach(name=>{
     $(name+'Panel').classList.toggle('hidden',which!==name);
     $('show'+name[0].toUpperCase()+name.slice(1)).classList.toggle('active',which===name);
   });
   if(which==='games')loadGames();
+  if(which==='ideas')loadIdeaCodeSetting();
   if(which==='items')loadItemCategories();
-  if(which==='database'||which==='counter')loadDatabase();
+  if(which==='database')loadDatabase();
 }
 $('showIdeas').addEventListener('click',()=>switchPanel('ideas'));
 $('showItems').addEventListener('click',()=>switchPanel('items'));
 $('showDatabase').addEventListener('click',()=>switchPanel('database'));
 $('showGames').addEventListener('click',()=>switchPanel('games'));
-$('showCounter').addEventListener('click',()=>switchPanel('counter'));
-$('refreshCounter').addEventListener('click',loadDatabase);
 $('refreshGames').addEventListener('click',loadGames);
 
-async function enterDashboard(){$('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');startIdleTimer();await load();}
+async function enterDashboard(){$('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');startIdleTimer();switchPanel('database');await Promise.all([load(),loadIdeaCodeSetting()]);}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;try{await login($('email').value.trim(),$('password').value);await enterDashboard();}catch(err){show($('loginStatus'),err.message,'error');}finally{btn.disabled=false;}});
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();}));
 $('logout').addEventListener('click',e=>{e.preventDefault();logout(false);});

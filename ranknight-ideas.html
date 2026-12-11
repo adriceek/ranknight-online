@@ -34,6 +34,8 @@ textarea{min-height:118px;resize:vertical;line-height:1.55}
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 0}
 .link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:13px;background:linear-gradient(135deg,#f6df9a,#d6ad4e 55%,#b98727);color:#17243a;box-shadow:0 7px 18px rgba(185,135,39,.22);transition:transform .18s,filter .18s}
 .link:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.link.secondary{background:#0b1930;color:#d6ad4e;border:1px solid rgba(214,173,78,.55);box-shadow:0 7px 18px rgba(0,0,0,.2)}
+.link.secondary:hover{filter:brightness(1.16)}
 footer{text-align:center;color:#8fa3bd;font-size:11px;margin:22px 0 0}
 @media(max-width:520px){body{padding:24px 13px 38px}.card{border-radius:18px}}
 
@@ -50,6 +52,9 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-premium)!important}
 #ideaForm input,#ideaForm textarea,#ideaForm select{
   font-family:var(--font-dynamic)!important;
   font-size:1.04em!important;
+}
+#ideaForm textarea{
+  font-size:calc(1.04em - 2px)!important;
 }
 #ideaForm label{
   font-family:var(--font-regular)!important;
@@ -72,6 +77,17 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-premium)!important}
   transform:translateY(-2px);
   filter:brightness(1.05);
 }
+
+/* Ideas form refinements */
+#ideaForm .category-options{display:flex;flex-wrap:wrap;gap:9px;margin-top:2px}
+#ideaForm .category-option{border:1px solid #d5d9df;background:#eceff3;color:#17243a;border-radius:999px;padding:9px 13px;font:700 12px var(--font-regular);cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s}
+#ideaForm .category-option:hover{transform:translateY(-1px);border-color:#aeb7c3}
+#ideaForm .category-option[aria-pressed="true"]{border-color:var(--chip-color);background:color-mix(in srgb,var(--chip-color) 28%,transparent);color:#17243a;box-shadow:0 2px 8px rgba(20,39,65,.08)}
+#ideaForm .code-inputs{display:flex;gap:9px;max-width:330px}
+#ideaForm .code-inputs input{width:calc((100% - 36px)/5);min-width:0;aspect-ratio:1/1;padding:0;text-align:center;font-size:21px!important;font-weight:700;border-radius:12px}
+#ideaForm .code-inputs input:focus{border-color:#c49a3c}
+@media(max-width:420px){#ideaForm .code-inputs{gap:7px}#ideaForm .code-inputs input{width:calc((100% - 28px)/5)}}
+
 </style>
 
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -92,54 +108,122 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-premium)!important}
 <input id="item" name="item" maxlength="100" required placeholder="Napríklad: obľúbený film">
 </div>
 <div class="field">
-<label for="category">Kategória *</label>
-<select id="category" name="category" required><option value="">Načítavam kategórie…</option></select>
-<p class="hint">Vyber kategóriu zo spoločného zoznamu.</p>
+<label for="info">Krátke info</label>
+<textarea id="info" name="info" maxlength="500" placeholder="Doplňujúce informácie alebo vysvetlenie…"></textarea>
 </div>
 <div class="field">
-<label for="info">Krátke informácie</label>
-<textarea id="info" name="info" maxlength="500" placeholder="Nepovinný opis alebo vysvetlenie…"></textarea>
+<label>Kategória *</label>
+<div id="categoryOptions" class="category-options" role="group" aria-label="Vyber kategóriu"><span class="hint">Načítavam kategórie…</span></div>
+<input id="category" name="category" type="hidden" required>
 </div>
 <div class="field">
-<label for="code">Overovací kód *</label>
-<input id="code" name="code" type="password" maxlength="100" required autocomplete="off" placeholder="Zadaj kód, ktorý si dostal">
-<p class="hint">Kód slúži na overenie, že návrh posiela pozvaný člen komunity.</p>
-
+<label for="nickname">Prezývka *</label>
+<input id="nickname" name="nickname" maxlength="40" required autocomplete="nickname" placeholder="Ako ťa máme označiť v návrhoch?">
+</div>
+<div class="field" id="codeField">
+<label>Overovací kód *</label>
+<div class="code-inputs" id="codeInputs" aria-label="Päťmiestny overovací kód">
+<input type="text" maxlength="1" inputmode="text" autocomplete="one-time-code" aria-label="1. znak kódu" required>
+<input type="text" maxlength="1" inputmode="text" aria-label="2. znak kódu" required>
+<input type="text" maxlength="1" inputmode="text" aria-label="3. znak kódu" required>
+<input type="text" maxlength="1" inputmode="text" aria-label="4. znak kódu" required>
+<input type="text" maxlength="1" inputmode="text" aria-label="5. znak kódu" required>
+</div>
 </div>
 <button class="submit" id="submitBtn" type="submit">Odoslať návrh</button>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </form>
 </section>
 <nav class="actions">
-<a class="link" href="ranknight-online.html">Spustiť Ranknight</a>
+<a class="link secondary" href="ranknight-online.html">Home</a>
 </nav>
-<footer>Ranknight · Každý návrh najskôr skontroluje správca</footer>
 </main>
 <script>
 (()=>{
 const URL='https://yxyyjtyjgbamrclyhgyo.supabase.co';
 const KEY='sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT';
 const $=id=>document.getElementById(id);
+let codeRequired=true,settingsReady=false;
 const status=(message,type)=>{$('status').textContent=message;$('status').className='status '+type;};
+async function loadCodeSetting(){
+ const response=await fetch(`${URL}/rest/v1/rpc/get_ranknight_idea_code_setting?apikey=${encodeURIComponent(KEY)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ const result=await response.json().catch(()=>null);
+ if(!response.ok||typeof result!=='boolean')throw new Error('Nastavenie overovacieho kódu sa nepodarilo načítať. Skús obnoviť stránku neskôr.');
+ codeRequired=result;
+ $('codeField').hidden=!codeRequired;
+ codeBoxes.forEach(box=>box.required=codeRequired);
+ settingsReady=true;
+ $('submitBtn').disabled=false;
+}
+const categoryColors={
+ 'Človek a príroda':'#B55449',
+ 'Doprava':'#F79D91',
+ 'Geografia':'#34C7DE',
+ 'Jedlo a pitie':'#759EC9',
+ 'Móda':'#F791EB',
+ 'Osobnosti':'#AAA77B',
+ 'Ostatné':'#949494',
+ 'Situácia':'#8EA772',
+ 'Spoločnosť':'#DEA134',
+ 'Šport':'#32D64B',
+ 'Technika a výskum':'#7651A8',
+ 'Umenie a kultúra':'#49AAB5',
+ 'Veci okolo nás':'#7B7EAA'
+};
+function contrastText(hex){
+ const value=hex.replace('#','');
+ const r=parseInt(value.slice(0,2),16),g=parseInt(value.slice(2,4),16),b=parseInt(value.slice(4,6),16);
+ const luminance=(0.299*r+0.587*g+0.114*b)/255;
+ return '#17243a';
+}
+function selectCategory(category){
+ $('category').value=category;
+ document.querySelectorAll('#categoryOptions .category-option').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
+}
 fetch(`${URL}/rest/v1/items?apikey=${encodeURIComponent(KEY)}&select=kategoria&active=eq.true&order=kategoria.asc`)
 .then(r=>{if(!r.ok)throw new Error('Nepodarilo sa načítať kategórie.');return r.json();})
 .then(rows=>{
- const categories=[...new Set(rows.map(x=>(x.kategoria||'').trim()).filter(Boolean))];
- $('category').innerHTML='<option value="">Vyber kategóriu…</option>'+categories.map(c=>`<option value="${c.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')}">${c.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</option>`).join('');
- if(!categories.length)$('category').innerHTML='<option value="">Zatiaľ nie sú dostupné kategórie</option>';
+ const categories=[...new Set([...rows.map(x=>(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
+ const root=$('categoryOptions');root.innerHTML='';
+ categories.forEach(category=>{
+  const button=document.createElement('button');button.type='button';button.className='category-option';button.textContent=category;button.dataset.category=category;button.setAttribute('aria-pressed','false');
+  const color=categoryColors[category]||'#949494';button.style.setProperty('--chip-bg',color);button.style.setProperty('--chip-text',contrastText(color));button.style.setProperty('--chip-color',color);
+  button.addEventListener('click',()=>selectCategory(category));root.appendChild(button);
+ });
+ if(!categories.length)root.textContent='Zatiaľ nie sú dostupné kategórie';
 })
-.catch(()=>{$('category').innerHTML='<option value="">Kategórie sa nepodarilo načítať</option>';});
+.catch(()=>{$('categoryOptions').textContent='Kategórie sa nepodarilo načítať';});
+const codeBoxes=[...document.querySelectorAll('#codeInputs input')];
+codeBoxes.forEach((box,index)=>{
+ box.addEventListener('input',()=>{
+  const chars=box.value.replace(/\s/g,'').toUpperCase();
+  if(chars.length>1){const pasted=chars.slice(0,5).split('');pasted.forEach((char,i)=>{if(codeBoxes[i])codeBoxes[i].value=char;});codeBoxes[Math.min(pasted.length,4)].focus();return;}
+  box.value=chars.slice(0,1);if(box.value&&index<4)codeBoxes[index+1].focus();
+ });
+ box.addEventListener('keydown',event=>{if(event.key==='Backspace'&&!box.value&&index>0){codeBoxes[index-1].focus();}});
+ box.addEventListener('paste',event=>{
+  const pasted=event.clipboardData?.getData('text')||'';const chars=pasted.replace(/\s/g,'').toUpperCase().slice(0,5).split('');
+  if(chars.length){event.preventDefault();chars.forEach((char,i)=>{if(codeBoxes[i])codeBoxes[i].value=char;});codeBoxes[Math.min(chars.length,4)].focus();}
+ });
+});
+$('submitBtn').disabled=true;
+loadCodeSetting().catch(err=>{status(err.message,'error');$('submitBtn').disabled=true;});
 $('ideaForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(!settingsReady){status('Nastavenie formulára ešte nie je dostupné.','error');return;}
+ const nickname=$('nickname').value.trim();
+ if(!nickname){status('Zadaj svoju prezývku.','error');return;}
  const btn=$('submitBtn');btn.disabled=true;btn.textContent='Odosielam…';
  try{
-  const payload={p_code:$('code').value.trim(),p_vec:$('item').value.trim(),p_kategoria:$('category').value,p_info:$('info').value.trim()};
+  const category=$('category').value;if(!category){status('Vyber jednu kategóriu.','error');return;}
+  const code=codeBoxes.map(box=>box.value.trim()).join('');if(codeRequired&&code.length!==5){status('Zadaj všetkých päť znakov overovacieho kódu.','error');return;}
+  const payload={p_nickname:nickname,p_code:codeRequired?code:'',p_vec:$('item').value.trim(),p_kategoria:category,p_info:$('info').value.trim()};
   const response=await fetch(`${URL}/rest/v1/rpc/submit_ranknight_idea?apikey=${encodeURIComponent(KEY)}`,{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
   });
   const result=await response.json().catch(()=>null);
-  if(!response.ok)throw new Error(result?.message||'Návrh sa nepodarilo odoslať. Skontroluj kód a vyplnené údaje.');
-  $('ideaForm').reset();status('Ďakujeme! Tvoj návrh bol odoslaný a čaká na schválenie správcom.','ok');
+  if(!response.ok)throw new Error(result?.message||'Návrh sa nepodarilo odoslať. Skontroluj údaje a prípadný overovací kód.');
+  $('ideaForm').reset();selectCategory('');codeBoxes.forEach(box=>box.value='');status('Ďakujeme! Tvoj návrh bol odoslaný a čaká na schválenie správcom.','ok');
  }catch(err){status(err.message||'Nastala chyba pri odosielaní. Skús to znova.','error');}
  finally{btn.disabled=false;btn.textContent='Odoslať návrh';}
 });
