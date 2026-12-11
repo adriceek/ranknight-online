@@ -193,7 +193,7 @@ input,textarea,select,
   <div id="editItemPanel" class="database-card hidden" style="margin-top:20px"><h3>Upraviť položku</h3><form id="editItemForm" class="database-form">
     <input id="editOriginalName" type="hidden"><input id="editOriginalCategory" type="hidden"><input id="editOriginalInfo" type="hidden">
     <label for="editItemName">Názov veci</label><input id="editItemName" maxlength="180" required>
-    <label for="editItemCategory">Kategória</label><input id="editItemCategory" list="databaseCategories" maxlength="100" required>
+    <label for="editItemCategory">Kategória</label><select id="editItemCategory" required><option value="">Načítavam kategórie…</option></select>
     <label for="editItemInfo">Info</label><textarea id="editItemInfo" maxlength="1000"></textarea>
     <button class="btn gold" id="saveEditItemBtn" type="submit">Uložiť zmeny</button><button class="btn filter" id="cancelEditItem" type="button">Zrušiť</button><div id="editItemStatus" class="status"></div>
   </form></div>
@@ -300,6 +300,7 @@ async function loadDatabase(){
     try{await loadItemRatingCounts();}catch(ratingErr){itemRatingCounts=new Map();show($('databaseStatus'),'Počty hodnotení sa nepodarilo načítať: '+ratingErr.message,'error');}
     const cats=[...new Set([...allDatabaseItems.map(x=>String(x.kategoria||'').trim()).filter(Boolean),'Veci okolo nás'])].sort((a,b)=>a.localeCompare(b,'sk'));
     const oldCategory=$('oldCategory'),oldSelected=oldCategory.value;oldCategory.innerHTML='<option value="">Vyber kategóriu</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;oldCategory.appendChild(o);});if(cats.includes(oldSelected))oldCategory.value=oldSelected;
+    const editCategory=$('editItemCategory'),editSelected=editCategory.value;editCategory.innerHTML='<option value="">Vyber kategóriu</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;editCategory.appendChild(o);});if(cats.includes(editSelected))editCategory.value=editSelected;
     const filter=$('databaseCategoryFilter'),selected=filter.value;filter.innerHTML='<option value="">Všetky kategórie</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filter.appendChild(o);});if(cats.includes(selected))filter.value=selected;
     renderDatabase();renderCounter();
   }catch(err){root.innerHTML='';show($('databaseStatus'),'Databázu sa nepodarilo načítať: '+err.message,'error');}
@@ -315,7 +316,7 @@ const categoryColors={
   'Situácia':'#8EA772',
   'Spoločnosť':'#DEA134',
   'Šport':'#32D64B',
-  'Technika a výskum':'#7651A8',
+  'Technika a výskum':'#91F7D0',
   'Umenie a kultúra':'#49AAB5',
   'Veci okolo nás':'#7B7EAA'
 };
@@ -388,6 +389,7 @@ async function toggleItemActive(item,button){
 }
 function openItemEditor(item){
   $('editOriginalName').value=item.vec||'';$('editOriginalCategory').value=item.kategoria||'';$('editOriginalInfo').value=item.info||'';
+  $('editOriginalInfo').dataset.isNull=item.info===null?'true':'false';
   $('editItemName').value=item.vec||'';$('editItemCategory').value=item.kategoria||'';$('editItemInfo').value=item.info||'';
   $('editItemStatus').className='status';$('editItemPanel').classList.remove('hidden');$('editItemName').focus();
   $('editItemPanel').scrollIntoView({behavior:'smooth',block:'center'});
@@ -399,8 +401,10 @@ $('editItemForm').addEventListener('submit',async e=>{
   if(!vec||!kategoria){show($('editItemStatus'),'Názov veci aj kategória sú povinné.','error');return;}
   const btn=$('saveEditItemBtn');btn.disabled=true;
   try{
-    const filters='?vec='+postgrestEq(oldName)+'&kategoria='+postgrestEq(oldCategory)+'&info='+postgrestEq(oldInfo);
-    await api('/rest/v1/items'+filters,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({vec,kategoria,info})});
+    const infoFilter=$('editOriginalInfo').dataset.isNull==='true'?'is.null':postgrestEq(oldInfo);
+    const filters='?vec='+postgrestEq(oldName)+'&kategoria='+postgrestEq(oldCategory)+'&info='+infoFilter;
+    const updated=await api('/rest/v1/items'+filters,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({vec,kategoria,info})});
+    if(!Array.isArray(updated)||updated.length===0)throw new Error('Databáza nenašla pôvodnú položku. Obnov zoznam a skús úpravu znova.');
     $('editItemPanel').classList.add('hidden');await loadDatabase();show($('databaseStatus'),'Položka „'+vec+'“ bola upravená.','ok');
   }catch(err){show($('editItemStatus'),'Zmeny sa nepodarilo uložiť: '+err.message,'error');}
   finally{btn.disabled=false;}
