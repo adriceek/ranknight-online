@@ -354,7 +354,116 @@ input,textarea,select,
 .last-game-interest strong{color:#bd902f;font-family:"Source Code Pro",monospace;font-weight:700}
 @media(max-width:520px){.last-game-interest{margin-top:10px;padding:0}.last-game-interest p{font-size:12px}}
 
-</style></head>
+
+/* Gameplay completion actions: positioned below the game panel */
+.result-actions{
+  width:min(100% - 32px, 760px);
+  margin:16px auto 28px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.result-actions[hidden]{display:none!important}
+.result-actions .restart,
+.result-actions .stats-result,
+.result-actions .home-result{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-height:48px;
+  margin:0;
+  padding:12px 16px;
+  border:1px solid rgba(218,184,105,.72);
+  border-radius:13px;
+  background:linear-gradient(145deg,#0b1d35 0%,#17395f 58%,#102744 100%)!important;
+  color:#f3dda0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 5px 14px rgba(5,16,31,.22);
+  font-family:"Unbounded","Instrument Sans",Arial,sans-serif!important;
+  font-size:11px;
+  font-weight:700!important;
+  letter-spacing:.015em;
+  line-height:1.35;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  transition:transform .18s ease,filter .18s ease,border-color .18s ease;
+}
+.result-actions .restart:hover,
+.result-actions .stats-result:hover,
+.result-actions .home-result:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.13);
+  border-color:#f6dfa0;
+}
+.result-actions .restart:active,
+.result-actions .stats-result:active,
+.result-actions .home-result:active{transform:translateY(0)}
+@media(max-width:560px){
+  .result-actions{grid-template-columns:1fr;width:min(100% - 28px,420px);gap:8px;margin-top:14px}
+  .result-actions .restart,.result-actions .stats-result,.result-actions .home-result{min-height:44px}
+}
+
+</style>
+<style id="ranknight-result-buttons-outline-only">
+/* Outlined navy/gold pills: intentionally no filled gold background or shine. */
+.result-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  width:100%!important;
+  margin:18px auto 24px!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+}
+.result-actions .restart,
+.result-actions .stats-result,
+.result-actions .home-result{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:112px!important;
+  min-height:42px!important;
+  margin:0!important;
+  padding:10px 20px!important;
+  border:1.5px solid #d6ad4e!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  background-image:none!important;
+  color:#e4bd63!important;
+  font-family:var(--font-premium,"Unbounded",sans-serif)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease!important;
+}
+.result-actions .restart:hover,
+.result-actions .stats-result:hover,
+.result-actions .home-result:hover{
+  background:rgba(214,173,78,.10)!important;
+  border-color:#f0d58f!important;
+  color:#f0d58f!important;
+  transform:none!important;
+  filter:none!important;
+}
+@media(max-width:520px){
+  .result-actions{gap:8px!important}
+  .result-actions .restart,
+  .result-actions .stats-result,
+  .result-actions .home-result{min-width:0!important;padding:9px 14px!important;font-size:10px!important}
+}
+</style>
+</head>
 <body>
 <main class="panel">
   <div class="presented" id="presented">Adrián Mihalik presents</div>
@@ -383,25 +492,31 @@ input,textarea,select,
     <p id="lastGameInterestText">Načítavam poslednú hru…</p>
   </section>
   <section class="game" id="gameArea" hidden>
-    <div class="game-top"><span id="roundLabel">POLOŽKA 1 Z 15</span><div class="info-area" id="infoArea" hidden><button class="info-button" id="showItemInfo" type="button" aria-label="Zobraziť informáciu o položke" title="Informácia">i</button><div class="info-bubble" id="itemInfoBubble" hidden></div></div></div>
+    <div class="game-top"><span id="roundLabel">POLOŽKA 1 Z 15</span></div>
     <div class="progress" id="progressBar" role="progressbar" aria-label="Priebeh hry" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span></div>
-    <div class="item-card">
-      <div class="item-caption" id="currentCategory">AKTUÁLNA VEC</div>
-      <div class="item-line">
-        <div class="current-item" id="currentItem">—</div>
+    <div class="item-card" id="itemCard" role="button" tabindex="0" aria-label="Otočiť kartičku a zobraziť informácie o položke" aria-pressed="false">
+      <div class="item-card-content" id="itemCardContent">
+        <div class="item-card-front" id="itemCardFront">
+          <div class="card-badges"><div class="item-caption" id="currentCategory">AKTUÁLNA VEC</div><div class="idea-origin-badge" id="ideaOriginBadge" hidden></div></div>
+          <div class="item-line"><div class="current-item" id="currentItem">—</div></div>
+        </div>
+        <div class="item-card-back" id="itemCardBack" hidden>
+          <div class="item-info-text" id="itemCardInfo"></div>
+        </div>
       </div>
     </div>
-    <p class="game-instruction" id="gameInstruction">Vyber voľnú priečku od 1. (najlepšia) po 15. (najhoršia).<span id="selectedRankMessage" aria-live="polite"></span></p>
+    <p class="game-instruction" id="gameInstruction">Kliknutím otočíš kartičku a dozvieš sa bližšie informácie o položke.<span id="selectedRankMessage" aria-live="polite"></span></p>
     <div class="rank-grid" id="rankGrid"></div>
     <button class="confirm-rank" id="confirmRank" type="button" disabled>Potvrdiť umiestnenie</button>
     <div class="game-message" id="gameMessage" role="status"></div>
     <div class="result" id="gameResult" hidden></div>
-    <div class="result-actions" id="resultActions" hidden>
-      <button class="restart" id="restartGame" type="button">Nová hra</button>
-      <a class="stats-result" id="resultStatsLink" href="ranknight-stats.html">Pozrieť štatistiky</a>
-    </div>
   </section>
 </main>
+<div class="result-actions" id="resultActions" hidden aria-label="Možnosti po dokončení hry">
+  <a class="home-result" id="homeResultLink" href="https://adriceek.github.io/ranknight-online/">Home</a>
+  <button class="restart" id="restartGame" type="button">Nová hra</button>
+  <a class="stats-result" id="resultStatsLink" href="ranknight-stats.html">Pozrieť štatistiky</a>
+</div>
 
 <div class="completion-overlay" id="completionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="completionTitle">
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
@@ -414,48 +529,39 @@ input,textarea,select,
   </div>
 </div>
 
-<div class="info-overlay" id="itemInfoOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemInfoTitle">
-  <div class="info-card">
-    <button class="info-close" id="closeItemInfo" type="button" aria-label="Zavrieť">×</button>
-    <div class="info-eyebrow">RANKNIGHT · INFORMÁCIE</div>
-    <h2 id="itemInfoTitle">Informácie o položke</h2>
-    <p id="itemInfoText"></p>
-  </div>
-</div>
-
-
-
-
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
  const SUPABASE_URL='https://yxyyjtyjgbamrclyhgyo.supabase.co';
  const SUPABASE_KEY='sb_publishable_YhQMl-OVAmpV-e0PN1k7og_5PWf1bWT';
- let sequence=[],placed={},current=0,selected=null,playerNickname='';
+ let sequence=[],placed={},current=0,selected=null,playerNickname='',lastPlacedRank=null;
  const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
  async function loadItems(){
-   const response=await fetch(`${SUPABASE_URL}/rest/v1/items?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=vec,kategoria,info&active=eq.true&order=vec.asc`);
+   const response=await fetch(`${SUPABASE_URL}/rest/v1/items?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=vec,kategoria,info,origin,idea_nickname&active=eq.true&order=vec.asc`);
    if(!response.ok){
      const detail=await response.text().catch(()=> '');
      throw new Error('Supabase HTTP '+response.status+(detail?' — '+detail.slice(0,500):''));
    }
    const data=await response.json();
    if(!Array.isArray(data))throw new Error('Supabase vrátil neočakávanú odpoveď namiesto zoznamu položiek.');
-   return data.map(x=>({vec:String(x.vec||''),kategoria:String(x.kategoria||''),info:String(x.info||'')})).filter(x=>x.vec.trim());
+   return data.map(x=>({vec:String(x.vec||''),kategoria:String(x.kategoria||''),info:String(x.info||''),origin:String(x.origin||'admin'),idea_nickname:String(x.idea_nickname||'')})).filter(x=>x.vec.trim());
  }
  function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
  async function loadLastGameInsight(){
    const box=$('lastGameInterest'),text=$('lastGameInterestText');
    try{
      const base=`${SUPABASE_URL}/rest/v1/`;
-     const headers={apikey:SUPABASE_KEY};
+     const headers={apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`};
      const [gamesResponse,resultsResponse]=await Promise.all([
-       fetch(`${base}games?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=id,player_nickname,created_at&order=created_at.desc`,{headers}),
-       fetch(`${base}game_results?apikey=${encodeURIComponent(SUPABASE_KEY)}&select=game_id,item_name,rank`,{headers})
+       fetch(`${base}games?select=id,player_nickname,created_at&order=created_at.desc&limit=100`,{headers}),
+       fetch(`${base}game_results?select=game_id,item_name,rank&rank=eq.1&limit=500`,{headers})
      ]);
-     if(!gamesResponse.ok||!resultsResponse.ok)throw new Error('Nepodarilo sa načítať údaje');
+     if(!gamesResponse.ok||!resultsResponse.ok){
+       const details=await Promise.all([gamesResponse.text().catch(()=>''),resultsResponse.text().catch(()=> '')]);
+       throw new Error(`Nepodarilo sa načítať poslednú hru (${gamesResponse.status}/${resultsResponse.status}): ${details.join(' ').slice(0,240)}`);
+     }
      const [games,results]=await Promise.all([gamesResponse.json(),resultsResponse.json()]);
-     const latest=(Array.isArray(games)?games:[]).find(game=>game&&game.id&&game.created_at&&(Array.isArray(results)?results:[]).some(row=>String(row.game_id)===String(game.id)&&Number(row.rank)===1&&String(row.item_name||'').trim()));
+     const latest=(Array.isArray(games)?games:[]).find(game=>game&&game.id&&game.created_at&&(Array.isArray(results)?results:[]).some(row=>String(row.game_id)===String(game.id)&&String(row.item_name||'').trim()));
      if(!latest){box.hidden=true;return;}
      const best=results.find(row=>String(row.game_id)===String(latest.id)&&Number(row.rank)===1&&String(row.item_name||'').trim());
      const date=new Date(latest.created_at);
@@ -465,7 +571,11 @@ input,textarea,select,
      const timeText=new Intl.DateTimeFormat('sk-SK',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
      text.innerHTML=`Naposledy hral hráč <strong>${escapeHtml(latest.player_nickname||'Neznámy hráč')}</strong> dňa <strong>${dateText}</strong> o <strong>${timeText}</strong> a za najlepšiu vec vybral <strong>${escapeHtml(best.item_name)}</strong>.`;
      box.hidden=false;
-   }catch(error){console.warn('Last game insight unavailable:',error);box.hidden=true;}
+   }catch(error){
+     console.warn('Last game insight unavailable:',error);
+     text.textContent='Informácie o poslednej hre sa momentálne nepodarilo načítať.';
+     box.hidden=false;
+   }
  }
  function updateProgress(completed){
    const bar=$('progressBar');
@@ -476,12 +586,24 @@ input,textarea,select,
    const grid=$('rankGrid');
    // Keep the confirmation button mounted; only rebuild the 15 ranking slots.
    grid.querySelectorAll('.rank-slot').forEach(slot=>slot.remove());
+   const animateRank=lastPlacedRank;
+   lastPlacedRank=null;
    for(let n=1;n<=15;n++){
-     const b=document.createElement('button');b.type='button';b.className='rank-slot'+(placed[n]?' filled':'')+(selected===n?' selected':'')+(n===1?' first-slot':'')+(n===15?' last-slot':'');
-     const num=document.createElement('span');num.className='rank-number';num.textContent=n+'.';
+     const isFilled=!!placed[n];
+     const b=document.createElement('button');
+     b.type='button';
+     b.className='rank-slot'+(isFilled?' filled':'')+(selected===n?' selected':'')+(isFilled&&animateRank===n?' just-filled':'');
+     const num=document.createElement('span');
+     num.className='rank-number';
+     num.textContent=String(n).padStart(2,'0');
      b.appendChild(num);
-     if(placed[n]){const v=document.createElement('span');v.className='rank-value';v.textContent=placed[n].vec;b.appendChild(v);b.disabled=true}
-     else {
+     if(isFilled){
+       const v=document.createElement('span');
+       v.className='rank-value';
+       v.textContent=placed[n].vec;
+       b.appendChild(v);
+       b.disabled=true;
+     }else{
        b.addEventListener('click',()=>chooseSlot(n));
        b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('drag-over')});
        b.addEventListener('dragleave',()=>b.classList.remove('drag-over'));
@@ -500,17 +622,37 @@ input,textarea,select,
    $('selectedRankMessage').textContent=`Vybraná priečka: ${n}.`;
  }
  function showRound(){
-   $('gameResult').hidden=true;$('resultActions').hidden=true;$('rankGrid').hidden=false;$('confirmRank').hidden=false;
+   $('gameResult').hidden=true;$('resultActions').hidden=false;$('rankGrid').hidden=false;$('confirmRank').hidden=false;
    $('roundLabel').textContent=`POLOŽKA ${current+1} Z 15`;
    updateProgress(current);
    const active=sequence[current];
    $('currentItem').textContent=active.vec;
-   $('currentCategory').textContent=active.kategoria ? active.kategoria.toLocaleUpperCase('sk') : 'AKTUÁLNA VEC';
-   $('infoArea').hidden=!active.info;
-   $('itemInfoBubble').hidden=true;
-   $('itemInfoBubble').textContent=active.info;
+   const categoryLabel=$('currentCategory');
+   const categoryColors={
+     'Človek a príroda':'#B55449','Doprava':'#F79D91','Geografia':'#34C7DE',
+     'Jedlo a pitie':'#759EC9','Móda':'#F791EB','Osobnosti':'#AAA77B',
+     'Ostatné':'#949494','Situácia':'#8EA772','Spoločnosť':'#DEA134',
+     'Šport':'#32D64B','Technika a výskum':'#7651A8','Umenie a kultúra':'#49AAB5',
+     'Veci okolo nás':'#7B7EAA'
+   };
+   const categoryName=String(active.kategoria||'').trim();
+   const categoryColor=categoryColors[categoryName]||'#949494';
+   categoryLabel.textContent=categoryName||'Bez kategórie';
+   categoryLabel.style.setProperty('--category-color',categoryColor);
+   categoryLabel.style.setProperty('--category-bg',`color-mix(in srgb, ${categoryColor} 18%, transparent)`);
+   const ideaBadge=$('ideaOriginBadge');
+   if(active.origin==='fan' && active.idea_nickname.trim()){
+     ideaBadge.textContent=`Tip od ${active.idea_nickname}`;
+     ideaBadge.hidden=false;
+   }else{
+     ideaBadge.textContent='';
+     ideaBadge.hidden=true;
+   }
+   $('itemCardInfo').textContent=active.info.trim() || 'K tejto položke zatiaľ nie sú dostupné bližšie informácie.';
+   $('itemCard').classList.remove('flipped');
+   $('itemCard').setAttribute('aria-pressed','false');
    const instruction=$('gameInstruction');
-   instruction.firstChild.textContent='Vyber voľnú priečku od 1. (najlepšia) po 15. (najhoršia). ';
+   instruction.firstChild.textContent='Kliknutím otočíš kartičku a dozvieš sa bližšie informácie o položke. ';
    const selectedMessage=$('selectedRankMessage');
    if(selectedMessage.parentElement!==instruction)instruction.appendChild(selectedMessage);
    selected=null;$('confirmRank').disabled=true;$('gameMessage').textContent='';selectedMessage.textContent='';
@@ -570,17 +712,25 @@ $('completionOverlay').hidden=false;
     }
     nameField.setCustomValidity('');
     localStorage.setItem('ranknight_player_nickname',playerNickname);
+    document.body.classList.add('playing');
     $('gameArea').hidden=false;
     $('gameMessage').textContent='Načítavam spoločný katalóg položiek…';
     let pool;
     try{pool=await loadItems()}catch(error){
       console.error('Ranknight catalog error:',error);
-      $('gameMessage').textContent='Chyba databázy: '+(error&&error.message?error.message:'neznáma chyba')+'. Pošli mi, prosím, presné znenie tejto hlášky.';
+      document.body.classList.remove('playing');
+      $('gameArea').hidden=true;
+      alert('Ranknight sa nepodarilo spustiť. Chyba databázy: '+(error&&error.message?error.message:'neznáma chyba'));
       return
     }
-    if(pool.length<15){$('gameMessage').textContent=`Na spustenie potrebuješ aspoň 15 aktívnych položiek. V katalógu je ${pool.length}.`;return}
-    sequence=shuffle(pool).slice(0,15);placed={};current=0;$('completionOverlay').hidden=true;$('gameArea').hidden=false;
-    document.body.classList.add('playing');showRound();
+    if(pool.length<15){
+      document.body.classList.remove('playing');
+      $('gameArea').hidden=true;
+      alert(`Na spustenie potrebuješ aspoň 15 aktívnych položiek. V katalógu je ${pool.length}.`);
+      return
+    }
+    sequence=shuffle(pool).slice(0,15);placed={};current=0;lastPlacedRank=null;$('completionOverlay').hidden=true;$('gameArea').hidden=false;
+    showRound();
     $('gameArea').scrollIntoView({behavior:'smooth',block:'start'});
   }
  function launchConfetti(){
@@ -588,14 +738,6 @@ $('completionOverlay').hidden=false;
    const colors=['#ff914d','#ff3f83','#55c7c9','#73f5a1','#a52d9c','#604bd6'];
    for(let i=0;i<90;i++){const bit=document.createElement('i');bit.className='confetti-piece';bit.style.left=(Math.random()*100)+'%';bit.style.background=colors[i%colors.length];bit.style.setProperty('--duration',(2.4+Math.random()*2.2)+'s');bit.style.setProperty('--delay',(Math.random()*.8)+'s');bit.style.setProperty('--drift',((Math.random()-.5)*220)+'px');bit.style.setProperty('--rotation',(Math.random()*360)+'deg');layer.appendChild(bit)}
  }
- $('showItemInfo').addEventListener('click',()=>{
-   const bubble=$('itemInfoBubble');
-   if(!bubble.textContent)return;
-   bubble.hidden=!bubble.hidden;
-   $('showItemInfo').setAttribute('aria-expanded',String(!bubble.hidden));
- });
- $('closeItemInfo').addEventListener('click',()=>{$('itemInfoOverlay').hidden=true});
- $('itemInfoOverlay').addEventListener('click',e=>{if(e.target===$('itemInfoOverlay'))$('itemInfoOverlay').hidden=true});
  $('closeCompletion').addEventListener('click',()=>{
    $('completionOverlay').hidden=true;
    $('resultActions').hidden=false;
@@ -605,7 +747,19 @@ $('completionOverlay').hidden=false;
   $('playerNickname').addEventListener('input',()=>{$('playerNickname').setCustomValidity('')});
   loadLastGameInsight();
  $('startGame').addEventListener('click',start);
- const itemCard=document.querySelector('.item-card');
+ const itemCard=$('itemCard');
+ function toggleItemCard(){
+   if(!$('gameArea').hidden && current<15){
+     const flipped=itemCard.classList.toggle('flipped');
+     itemCard.setAttribute('aria-pressed',String(flipped));
+     $('itemCardFront').hidden=flipped;
+     $('itemCardBack').hidden=!flipped;
+   }
+ }
+ itemCard.addEventListener('click',toggleItemCard);
+ itemCard.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleItemCard();}
+ });
  itemCard.setAttribute('draggable','true');
  itemCard.addEventListener('dragstart',e=>{if(current>=15)return;itemCard.classList.add('dragging');e.dataTransfer.setData('text/plain','ranknight-item');e.dataTransfer.effectAllowed='move'});
  itemCard.addEventListener('dragend',()=>itemCard.classList.remove('dragging'));
@@ -613,6 +767,7 @@ $('completionOverlay').hidden=false;
    if(selected===null || !sequence[current])return;
    try{
      placed[selected]=sequence[current];
+     lastPlacedRank=selected;
      current++;
      if(current>=15)finish();
      else showRound();
@@ -734,7 +889,144 @@ $('completionOverlay').hidden=false;
 }
 </style>
 
-</body></html>
+
+<style id="ranknight-result-buttons-centered-premium">
+.result-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  width:fit-content!important;
+  max-width:calc(100% - 32px)!important;
+  margin:18px auto 30px!important;
+}
+.result-actions .restart,
+.result-actions .stats-result,
+.result-actions .home-result{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:154px!important;
+  min-height:46px!important;
+  margin:0!important;
+  padding:12px 23px!important;
+  border:1px solid rgba(226,190,105,.78)!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,#102744 0%,#18395d 58%,#0d2038 100%)!important;
+  color:#f4d98e!important;
+  font-family:"Unbounded",sans-serif!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.01em!important;
+  line-height:1.35!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 13px rgba(8,22,40,.2)!important;
+}
+.result-actions .restart:hover,
+.result-actions .stats-result:hover,
+.result-actions .home-result:hover{
+  transform:translateY(-2px)!important;
+  filter:brightness(1.12)!important;
+  border-color:#ffe8a8!important;
+}
+@media(max-width:560px){
+  .result-actions{width:calc(100% - 28px)!important;max-width:420px!important;gap:9px!important}
+  .result-actions .restart,.result-actions .stats-result,.result-actions .home-result{min-width:0!important;padding:11px 16px!important;font-size:10px!important}
+}
+</style>
+
+
+<style id="ranknight-final-matte-gold-actions-and-card-fit">
+.result-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:fit-content!important;
+  max-width:calc(100% - 28px)!important;
+  margin:18px auto 30px!important;
+}
+.result-actions .home-result,
+.result-actions .restart,
+.result-actions .stats-result{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:42px!important;
+  margin:0!important;
+  padding:10px 19px!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #c69b42!important;
+  border-radius:999px!important;
+  background:#d6ad4e!important;
+  color:#142943!important;
+  font-family:"Unbounded",sans-serif!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.01em!important;
+  line-height:1.3!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+.result-actions .home-result:hover,
+.result-actions .restart:hover,
+.result-actions .stats-result:hover{
+  background:#e2bd68!important;
+  border-color:#a77b27!important;
+  color:#10243d!important;
+  filter:none!important;
+  transform:translateY(-1px)!important;
+}
+.result-actions .home-result:active,
+.result-actions .restart:active,
+.result-actions .stats-result:active{transform:translateY(0)!important}
+@media(max-width:560px){
+  .result-actions{gap:7px!important;max-width:calc(100% - 20px)!important}
+  .result-actions .home-result,.result-actions .restart,.result-actions .stats-result{
+    min-height:39px!important;padding:9px 13px!important;font-size:10px!important
+  }
+}
+
+/* More vertical breathing room for long item names, with smaller responsive type. */
+.item-card#itemCard{
+  min-height:180px!important;
+  height:180px!important;
+  padding:26px 20px!important;
+}
+.item-card#itemCard .item-card-content,
+.item-card#itemCard .item-card-front{
+  min-height:180px!important;
+  height:100%!important;
+}
+.item-card#itemCard .item-card-front .item-line{
+  padding:38px 24px 12px!important;
+  box-sizing:border-box!important;
+}
+.item-card#itemCard .item-card-front .current-item{
+  line-height:1.16!important;
+  font-weight:700!important;
+  overflow-wrap:anywhere!important;
+  hyphens:auto;
+}
+@media(max-width:520px){
+  .item-card#itemCard{min-height:174px!important;height:174px!important}
+  .item-card#itemCard .item-card-content,
+  .item-card#itemCard .item-card-front{min-height:174px!important}
+  .item-card#itemCard .item-card-front .item-line{padding:36px 16px 10px!important}
+}
+</style>
+
+
 <style>
 /* Fifteen ranking slots plus confirmation in the free bottom-right cell. */
 #rankGrid.rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,minmax(58px,auto));grid-auto-flow:column;gap:8px;overflow:visible}
@@ -874,3 +1166,531 @@ $('completionOverlay').hidden=false;
   transform:translateY(0)!important;
 }
 </style>
+
+
+<style id="ranknight-single-card-flip">
+/* The original game card itself rotates; its existing background, watermark, shine and glitter stay on that same element. */
+.item-card#itemCard{
+  perspective:1200px;
+  transform-style:preserve-3d;
+  transition:transform .68s cubic-bezier(.2,.72,.2,1);
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.item-card#itemCard.flipped{transform:rotateY(180deg)!important}
+.item-card#itemCard .item-card-content{
+  position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;
+  transform-style:preserve-3d;
+  transform:rotateY(0deg);
+}
+.item-card#itemCard.flipped .item-card-content{transform:rotateY(180deg)}
+.item-card-front,.item-card-back{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+}
+.item-card-front[hidden],.item-card-back[hidden],
+.item-card#itemCard .item-card-front[hidden],.item-card#itemCard .item-card-back[hidden]{display:none!important}
+.item-card-back{padding:24px 18px}
+.item-card-back .item-info-text{
+  width:100%;max-height:100%;overflow:auto;
+  color:#24202a;font-family:var(--font-regular);font-size:clamp(12px,2.1vw,15px);
+  font-weight:400;line-height:1.28;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.item-card#itemCard:focus-visible{outline:3px solid rgba(196,154,59,.75);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.item-card#itemCard{transition:none!important}}
+</style>
+
+
+<style id="ranknight-card-final-alignment">
+/* Keep the watermark readable on the reverse side while the whole card turns. */
+.item-card#itemCard.flipped::before{
+  transform:rotateY(180deg)!important;
+  backface-visibility:visible!important;
+}
+/* Center the item name precisely in the front face; category remains at the top. */
+.item-card#itemCard .item-card-content{min-height:0!important;height:100%!important}
+.item-card#itemCard .item-card-front{
+  position:relative!important;width:100%!important;min-height:142px!important;height:100%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+.item-card#itemCard .item-card-front .item-caption{
+  position:absolute!important;top:7px!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100% - 24px)!important;
+  transform:translateX(-50%)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;margin:0!important;padding:5px 12px!important;border:1px solid var(--category-color,rgba(23,36,58,.28))!important;
+  border-radius:999px!important;background:var(--category-bg,rgba(23,36,58,.08))!important;color:var(--category-color,#17243a)!important;
+  font-family:var(--font-regular)!important;font-size:11px!important;font-weight:800!important;line-height:1.2!important;
+  letter-spacing:0!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  text-shadow:none!important;box-shadow:0 2px 7px rgba(20,30,50,.06)!important;
+}
+.item-card#itemCard .item-card-front .item-line{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  margin:0!important;padding:0!important;
+}
+.item-card#itemCard .item-card-front .current-item{
+  width:100%!important;margin:0!important;text-align:center!important;
+}
+/* Restore the explanatory line directly below the card. */
+#gameInstruction{display:block!important;visibility:visible!important;text-align:center!important}
+
+</style>
+
+<style id="ranknight-idea-origin-badge">
+.item-card#itemCard .item-card-front .card-badges{
+  position:absolute!important;top:7px!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:7px!important;width:max-content!important;
+  max-width:calc(100% - 20px)!important;z-index:3!important;
+}
+.item-card#itemCard .item-card-front .card-badges .item-caption{
+  position:static!important;left:auto!important;right:auto!important;top:auto!important;
+  transform:none!important;width:auto!important;max-width:100%!important;
+  flex:0 1 auto!important;
+}
+.idea-origin-badge{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  max-width:100%;padding:5px 12px;border:1px solid rgba(201,157,63,.68);border-radius:999px;
+  background:
+    radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.78),transparent 48%),
+    linear-gradient(125deg,rgba(255,245,205,.57) 0%,rgba(229,195,108,.43) 48%,rgba(201,154,53,.55) 100%);
+  color:#49340b;font-family:var(--font-regular);font-size:11px;font-weight:800;
+  line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.72),inset 0 -1px 2px rgba(153,111,35,.18),0 2px 9px rgba(20,30,50,.12);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+}
+.idea-origin-badge::before{
+  content:"";position:absolute;inset:-45% -35%;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.10) 42%,rgba(255,255,255,.78) 49%,rgba(255,255,255,.14) 56%,transparent 64%);
+  transform:translateX(-65%) rotate(5deg);
+  animation:ideaBadgeShine 4.8s ease-in-out infinite;
+}
+.idea-origin-badge::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 35%,rgba(255,255,255,.95) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 29% 72%,rgba(255,255,255,.82) 0 .8px,transparent 1.7px),
+    radial-gradient(circle at 48% 22%,rgba(255,255,255,.92) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 68% 68%,rgba(255,255,255,.86) 0 .8px,transparent 1.7px),
+    radial-gradient(circle at 86% 30%,rgba(255,255,255,.94) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 94% 78%,rgba(255,255,255,.7) 0 .7px,transparent 1.5px);
+  opacity:.9;
+}
+@keyframes ideaBadgeShine{
+  0%,24%{transform:translateX(-70%) rotate(5deg);opacity:0}
+  38%{opacity:1}
+  66%,100%{transform:translateX(70%) rotate(5deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.idea-origin-badge::before{animation:none;opacity:.35;transform:none}}
+.idea-origin-badge[hidden]{display:none!important}
+@media(max-width:520px){
+  .item-card#itemCard .item-card-front .card-badges{gap:5px!important;max-width:calc(100% - 14px)!important}
+  .item-card#itemCard .item-card-front .card-badges .item-caption,.idea-origin-badge{padding:5px 8px;font-size:10px}
+}
+</style>
+
+<style id="ranknight-result-buttons-transparent-final">
+/* These controls are intentionally unfilled: show the page background through them. */
+#resultActions .home-result,
+#resultActions .restart,
+#resultActions .stats-result{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#e4bd63!important;
+  border:1.5px solid #d6ad4e!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  font-family:"Unbounded",var(--font-premium),sans-serif!important;
+  font-weight:700!important;
+}
+#resultActions .home-result:hover,
+#resultActions .restart:hover,
+#resultActions .stats-result:hover,
+#resultActions .home-result:focus-visible,
+#resultActions .restart:focus-visible,
+#resultActions .stats-result:focus-visible{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#f2d78e!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+#resultActions .home-result::before,
+#resultActions .home-result::after,
+#resultActions .restart::before,
+#resultActions .restart::after,
+#resultActions .stats-result::before,
+#resultActions .stats-result::after{
+  content:none!important;display:none!important;animation:none!important;
+}
+</style>
+
+
+<style id="ranknight-ranking-slots-premium-gold">
+/* Ranknight Online ranking slots: left-aligned two-digit positions and gold arrival effect. */
+#rankGrid .rank-slot{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  box-sizing:border-box!important;
+  min-height:58px!important;
+  padding:10px 16px!important;
+  overflow:hidden!important;
+  border:1.5px solid #e4dfe8!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  color:#563d67!important;
+  text-align:left!important;
+  box-shadow:0 2px 5px rgba(48,28,65,.045)!important;
+  transition:border-color .2s ease,background .2s ease,box-shadow .2s ease!important;
+}
+#rankGrid .rank-slot .rank-number{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:38px!important;
+  margin:0 12px 0 0!important;
+  color:#b58a36!important;
+  font-family:"Unbounded",sans-serif!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:-.035em!important;
+  text-align:left!important;
+}
+#rankGrid .rank-slot .rank-value{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 0 0 3px!important;
+  color:#4e3b5d!important;
+  font-family:var(--font-dynamic,"Source Code Pro",monospace)!important;
+  font-size:11px!important;
+  font-weight:500!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+#rankGrid .rank-slot.selected,
+#rankGrid .rank-slot.selected.first-slot,
+#rankGrid .rank-slot.selected.last-slot{
+  border-color:#c49a43!important;
+  background:#fffaf0!important;
+  color:#62491c!important;
+  box-shadow:0 0 0 2px rgba(214,173,78,.17)!important;
+}
+#rankGrid .rank-slot.filled,
+#rankGrid .rank-slot.filled.first-slot,
+#rankGrid .rank-slot.filled.last-slot{
+  border-color:#d6ad4e!important;
+  background:linear-gradient(100deg,#fffaf0 0%,#fff5d9 48%,#fffaf0 100%)!important;
+  color:#59451e!important;
+  cursor:default!important;
+  box-shadow:inset 0 0 0 1px rgba(214,173,78,.12)!important;
+}
+#rankGrid .rank-slot.filled::after{
+  content:"";
+  position:absolute;
+  top:-35%;bottom:-35%;left:-85%;
+  width:48%;
+  pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0) 25%,rgba(255,255,255,.82) 50%,rgba(232,194,105,.34) 66%,transparent 100%);
+  transform:skewX(-18deg);
+  opacity:0;
+}
+#rankGrid .rank-slot.filled.just-filled{
+  animation:ranknightGoldArrival .72s cubic-bezier(.2,.75,.25,1) both!important;
+}
+#rankGrid .rank-slot.filled.just-filled::after{
+  opacity:1;
+  animation:ranknightGoldSweepArrival .82s ease-out .04s both;
+}
+@keyframes ranknightGoldArrival{
+  0%{background-color:#fff!important;box-shadow:0 0 0 0 rgba(214,173,78,0);transform:scale(.985)}
+  45%{box-shadow:0 0 0 4px rgba(214,173,78,.22),0 4px 15px rgba(177,132,44,.16);transform:scale(1.012)}
+  100%{box-shadow:inset 0 0 0 1px rgba(214,173,78,.12);transform:scale(1)}
+}
+@keyframes ranknightGoldSweepArrival{
+  0%{left:-85%;opacity:0}
+  12%{opacity:1}
+  100%{left:145%;opacity:0}
+}
+@media(max-width:520px){
+  #rankGrid .rank-slot{min-height:54px!important;padding:8px 11px!important}
+  #rankGrid .rank-slot .rank-number{width:31px!important;margin-right:8px!important;font-size:12px!important}
+  #rankGrid .rank-slot .rank-value{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #rankGrid .rank-slot.filled.just-filled{animation:none!important}
+  #rankGrid .rank-slot.filled.just-filled::after{animation:none!important;display:none!important}
+}
+</style>
+
+
+<style id="ranknight-slot-number-persistent-reveal">
+/* Keep 01–15 visible after placement; reveal the rank from left to right. */
+#rankGrid .rank-slot{
+  min-height:68px!important;
+  align-items:center!important;
+}
+#rankGrid .rank-slot .rank-number{
+  position:relative!important;
+  z-index:2!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  margin-right:12px!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#rankGrid .rank-slot .rank-value{
+  position:relative!important;
+  z-index:2!important;
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  max-height:2.7em!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+  font-weight:500!important;
+  padding-left:3px!important;
+  text-align:left!important;
+}
+#rankGrid .rank-slot.filled.just-filled .rank-number,
+#rankGrid .rank-slot.filled.just-filled .rank-value{
+  animation:ranknightSlotContentReveal .82s cubic-bezier(.2,.72,.25,1) both;
+}
+#rankGrid .rank-slot.filled.just-filled .rank-value{animation-delay:.06s}
+@keyframes ranknightSlotContentReveal{
+  from{clip-path:inset(0 100% 0 0);opacity:.45}
+  to{clip-path:inset(0 0 0 0);opacity:1}
+}
+@media(max-width:520px){
+  #rankGrid .rank-slot{min-height:64px!important;padding:8px 10px!important}
+  #rankGrid .rank-slot .rank-number{flex-basis:31px!important;width:31px!important;margin-right:8px!important;font-size:12px!important}
+  #rankGrid .rank-slot .rank-value{font-size:12px!important;line-height:1.3!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #rankGrid .rank-slot.filled.just-filled .rank-number,
+  #rankGrid .rank-slot.filled.just-filled .rank-value{animation:none!important;clip-path:none!important;opacity:1!important}
+}
+</style>
+
+
+<style id="ranknight-slot-number-spacing-and-confirm-label">
+/* Slightly stronger rank number and tighter gap to the placed item. */
+#rankGrid .rank-slot .rank-number{
+  flex-basis:40px!important;
+  width:40px!important;
+  margin-right:6px!important;
+  font-size:16px!important;
+  font-weight:800!important;
+}
+#rankGrid .rank-slot .rank-value{
+  padding-left:0!important;
+}
+#confirmRank{
+  font-family:var(--font-premium,"Unbounded",sans-serif)!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.035em!important;
+  text-transform:uppercase!important;
+}
+@media(max-width:520px){
+  #rankGrid .rank-slot .rank-number{
+    flex-basis:34px!important;
+    width:34px!important;
+    margin-right:5px!important;
+    font-size:14px!important;
+  }
+  #confirmRank{
+    font-size:10px!important;
+    letter-spacing:.02em!important;
+  }
+}
+</style>
+
+
+<style id="ranknight-confirm-premium-gold-final">
+#confirmRank.in-grid{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:rgba(13,32,55,.96)!important;
+  background-image:none!important;
+  color:#f0d17b!important;
+  border:1.8px solid #d6ad4e!important;
+  border-radius:14px!important;
+  font-family:"Unbounded",Arial,sans-serif!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.095em!important;
+  line-height:1.45!important;
+  text-transform:uppercase!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.25),0 0 8px rgba(240,209,123,.22)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,230,160,.12),0 4px 13px rgba(8,22,40,.2)!important;
+  animation:ranknightConfirmGoldPulse 2.8s ease-in-out infinite alternate!important;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+#confirmRank.in-grid::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  inset:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  background:linear-gradient(112deg,transparent 0%,rgba(255,225,150,.04) 38%,rgba(255,231,169,.2) 50%,rgba(255,225,150,.04) 62%,transparent 100%)!important;
+  background-size:220% 100%!important;
+  background-position:-120% 0!important;
+  animation:ranknightConfirmGoldShimmer 4.2s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+#confirmRank.in-grid:disabled{
+  opacity:.86!important;
+  color:#c9ae69!important;
+  border-color:rgba(214,173,78,.62)!important;
+  animation:none!important;
+}
+#confirmRank.in-grid:not(:disabled):hover{
+  transform:translateY(-2px)!important;
+  border-color:#ffe6a0!important;
+  box-shadow:inset 0 0 0 1px rgba(255,230,160,.2),0 0 14px rgba(214,173,78,.25),0 6px 16px rgba(8,22,40,.24)!important;
+}
+@keyframes ranknightConfirmGoldShimmer{
+  0%,18%{background-position:-120% 0}
+  65%,100%{background-position:120% 0}
+}
+@keyframes ranknightConfirmGoldPulse{
+  from{box-shadow:inset 0 0 0 1px rgba(255,230,160,.08),0 3px 10px rgba(8,22,40,.18)}
+  to{box-shadow:inset 0 0 0 1px rgba(255,230,160,.18),0 0 12px rgba(214,173,78,.16),0 4px 13px rgba(8,22,40,.2)}
+}
+@media(max-width:520px){
+  #confirmRank.in-grid{font-size:9px!important;letter-spacing:.065em!important;padding:7px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #confirmRank.in-grid,#confirmRank.in-grid::before{animation:none!important}
+}
+</style>
+
+
+<style id="ranknight-confirm-blue-gold-glitter-palette">
+/* Ranknight palette: deep navy, warm gold, fine glitter and a visible moving shine. */
+#confirmRank.in-grid{
+  background:linear-gradient(135deg,#102744 0%,#173b61 48%,#0d213b 100%)!important;
+  color:#ffe39a!important;
+  border:2px solid #dfb94f!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,239,190,.22),
+    0 0 0 1px rgba(8,25,46,.65),
+    0 4px 14px rgba(3,14,29,.28),
+    0 0 12px rgba(223,185,79,.22)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.4),0 0 8px rgba(255,224,145,.34)!important;
+  animation:ranknightBlueGoldPulse 2.4s ease-in-out infinite alternate!important;
+}
+#confirmRank.in-grid::before{
+  z-index:0!important;
+  background:
+    linear-gradient(108deg,transparent 0%,rgba(255,239,190,.04) 28%,rgba(255,232,165,.42) 48%,rgba(255,249,218,.12) 53%,transparent 72%)!important;
+  background-size:240% 100%!important;
+  animation:ranknightBlueGoldSweep 3.2s ease-in-out infinite!important;
+}
+#confirmRank.in-grid::after{
+  content:""!important;
+  position:absolute!important;
+  z-index:1!important;
+  inset:1px!important;
+  border-radius:12px!important;
+  pointer-events:none!important;
+  opacity:.8!important;
+  background-image:
+    radial-gradient(circle at 8% 28%,rgba(255,239,183,.95) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 19% 73%,rgba(244,207,112,.9) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 35% 18%,rgba(255,249,218,.85) 0 .8px,transparent 1.7px),
+    radial-gradient(circle at 53% 78%,rgba(255,224,145,.9) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 72% 25%,rgba(255,245,204,.9) 0 .9px,transparent 1.8px),
+    radial-gradient(circle at 89% 65%,rgba(239,197,91,.95) 0 1px,transparent 1.8px);
+  background-size:100% 100%;
+  animation:ranknightBlueGoldGlitter 2.8s ease-in-out infinite alternate!important;
+}
+#confirmRank.in-grid:not(:disabled):hover{
+  border-color:#fff0b7!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,239,190,.28),
+    0 0 17px rgba(223,185,79,.4),
+    0 6px 16px rgba(3,14,29,.3)!important;
+}
+#confirmRank.in-grid:disabled{
+  background:linear-gradient(135deg,#102744 0%,#17324f 50%,#0d213b 100%)!important;
+  color:#d5bd80!important;
+  border-color:rgba(207,170,79,.68)!important;
+}
+@keyframes ranknightBlueGoldSweep{
+  0%,12%{background-position:-130% 0}
+  72%,100%{background-position:130% 0}
+}
+@keyframes ranknightBlueGoldGlitter{
+  0%{opacity:.34;filter:brightness(.9)}
+  45%{opacity:.9;filter:brightness(1.25)}
+  100%{opacity:.58;filter:brightness(1.05)}
+}
+@keyframes ranknightBlueGoldPulse{
+  from{box-shadow:inset 0 0 0 1px rgba(255,239,190,.14),0 0 7px rgba(223,185,79,.14),0 4px 12px rgba(3,14,29,.24)}
+  to{box-shadow:inset 0 0 0 1px rgba(255,239,190,.25),0 0 15px rgba(223,185,79,.28),0 4px 14px rgba(3,14,29,.28)}
+}
+@media(prefers-reduced-motion:reduce){
+  #confirmRank.in-grid,#confirmRank.in-grid::before,#confirmRank.in-grid::after{animation:none!important}
+}
+</style>
+
+
+<style id="ranknight-confirm-refined-blue-gold">
+/* Refined Ranknight confirmation: navy button, clean gold lettering, sparkle and shine on the button surface. */
+#confirmRank.in-grid{
+  background:linear-gradient(135deg,#102744 0%,#173b61 52%,#102744 100%)!important;
+  color:#f0d17b!important;
+  border:2px solid #d6ad4e!important;
+  font-family:"Unbounded",Arial,sans-serif!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  letter-spacing:.11em!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 0 0 1px rgba(255,230,160,.16),0 4px 13px rgba(8,22,40,.24)!important;
+  animation:none!important;
+}
+#confirmRank.in-grid::before{
+  z-index:0!important;
+  inset:0!important;
+  border-radius:inherit!important;
+  background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,0) 34%,rgba(255,235,174,.08) 43%,rgba(255,248,215,.48) 50%,rgba(255,220,130,.14) 56%,transparent 68%)!important;
+  background-size:250% 100%!important;
+  animation:ranknightConfirmSurfaceShine 3.8s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+#confirmRank.in-grid::after{
+  z-index:1!important;
+  opacity:.75!important;
+  background-image:
+    radial-gradient(circle at 9% 27%,rgba(255,244,197,.95) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 23% 72%,rgba(230,190,92,.95) 0 .9px,transparent 1.8px),
+    radial-gradient(circle at 39% 18%,rgba(255,250,224,.9) 0 .8px,transparent 1.6px),
+    radial-gradient(circle at 61% 77%,rgba(255,225,151,.95) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 77% 29%,rgba(255,247,211,.9) 0 .9px,transparent 1.7px),
+    radial-gradient(circle at 91% 64%,rgba(230,190,92,.95) 0 1px,transparent 1.8px)!important;
+  animation:ranknightConfirmSurfaceGlitter 2.4s ease-in-out infinite alternate!important;
+  pointer-events:none!important;
+}
+#confirmRank.in-grid:disabled{color:#d5bd80!important;text-shadow:none!important}
+@keyframes ranknightConfirmSurfaceShine{0%,12%{background-position:-140% 0}75%,100%{background-position:140% 0}}
+@keyframes ranknightConfirmSurfaceGlitter{0%{opacity:.3;filter:brightness(.9)}55%{opacity:.95;filter:brightness(1.25)}100%{opacity:.55;filter:brightness(1.05)}}
+@media(max-width:520px){#confirmRank.in-grid{font-size:12px!important;letter-spacing:.075em!important}}
+@media(prefers-reduced-motion:reduce){#confirmRank.in-grid::before,#confirmRank.in-grid::after{animation:none!important}}
+</style>
+\n</body>
+</html>
