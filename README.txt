@@ -12,3 +12,4 @@ Obsah:
 GitHub Pages: Settings > Pages > Deploy from a branch > main > /(root).
 
 Stranky pouzivaju Supabase projekt a nacitavaju Google Fonts online.
+Cloudflare deployment integration restored.
